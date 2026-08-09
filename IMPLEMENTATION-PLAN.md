@@ -1,106 +1,102 @@
 # Crushd — implementation plan
 
-**Status:** approved for documentation scaffold; app code not started  
-**Public URL (planned):** `https://compress.alexjungean.com`  
-**Owner brand:** Alexandru Jungean / alexjungean.com  
-**Deployment:** Netlify + Supabase + Cloudflare R2  
-**Estimated first engineering slice:** 3–7 focused days for MVP after scaffold
+**Repository:** `tool-compression`
+**Production domain:** `https://compress.alexjungean.com`
+**Status:** approved plan; implementation not started
+**Last updated:** 2026-08-09
 
 ## 1. Product decision
 
-Build **Crushd** (Lightify, Shrynk as fallback names if domain/brand conflicts appear).
+A privacy-first image compressor whose free workflow runs entirely in the browser.
 
-One-liner: Client-side image compression with optional PDF/video premium processing.
+Public tagline:
 
-Tagline: *Crush your file sizes. Instantly.*
+> Compress files locally. Keep them private.
 
-Primary search intent: compress image online, reduce file size, compress png to webp.
+The product is independently implemented. Similar products may establish the
+category, but their code, brand, copy, and interface are not implementation sources.
 
-## 2. Scope
+## 2. MVP scope
 
-### Included in MVP
+- Drop or select up to 20 JPEG, PNG, WebP, or AVIF images.
+- Compress in-browser without uploading source files.
+- Adjust quality and optional width/height while preserving aspect ratio.
+- Choose a supported output format and reprocess when settings change.
+- Preview before/after, bytes saved, and reduction percentage.
+- Download one result or all successful results as a ZIP.
+- Strip metadata by default while preserving correct visual orientation.
 
-- Browser-side image compression (JPEG/PNG/WebP/AVIF), batch, quality slider, ZIP download.
-- Dark UI matching portfolio branding
-- Mobile-responsive single-purpose interface
-- Download/export without signup
-- Basic SEO: metadata, Open Graph, `robots.txt`, sitemap stub, `llms.txt` stub
-- Footer credit: “A tool by Alexandru Jungean” linking to `https://alexjungean.com`
+## 3. Explicit non-goals
 
-### Explicitly excluded from MVP
+- PDF and video compression in the first release.
+- Accounts, billing, API keys, saved presets, or server-side queues.
+- Claims of unlimited support for formats/codecs not verified in target browsers.
 
-- PDF compression, video compression, API access, custom presets.
-- Stripe / payments
-- Aggressive marketing landing fluff that delays the tool itself
-- Uploading private user files to third-party “black box” APIs when client-side is viable
+## 4. Routes
 
-## 3. Architecture
+- `/` — compressor, instructions, privacy statement, FAQ, and footer
+- `/privacy` — exact client-side processing and analytics disclosure
+- `/terms` — acceptable use and warranty limitations
 
-```text
-Browser (Next.js UI)
-   |-- client-side processing when possible
-   |-- Netlify Functions / Edge for privileged server work
-   |
-   +--> Supabase (Auth, Postgres, RLS) when accounts or durable records are required
-   +--> Cloudflare R2 (private/public buckets) for temporary or durable blobs
-```
+## 5. Technical boundaries
 
-Notes:
+- **Application:** Next.js App Router, React, TypeScript, Tailwind CSS.
+- **Database/Auth:** Not required for the anonymous MVP. Reserve it for future auth, presets, quotas, and API metadata.
+- **Object storage:** Not required for the MVP. Reserve it for explicitly disclosed premium PDF/video jobs.
+- **Hosting:** Hosts the Next.js application and static assets only for the MVP.
+- **Dependencies:** use package managers to install current stable releases; never invent versions.
+- **Secrets:** server-only keys must never use a `NEXT_PUBLIC_` prefix.
+- **Supabase:** enable RLS for every exposed table and never expose the secret/service key.
 
-- Cloudflare R2 is reserved for later premium server-side jobs; MVP images stay client-side.
-- Supabase is reserved for auth, quotas, and premium metadata after MVP.
-- Prefer privacy-preserving client-side processing for free image workflows.
+## 6. Delivery phases
 
-### Likely libraries
+### Phase 0 — foundation
 
-Client: browser-image-compression or WASM libvips, react-dropzone, jszip  
-Server later: pdf-lib / Ghostscript, FFmpeg for video
+1. Scaffold Next.js with strict TypeScript, Tailwind, ESLint, tests, and Netlify config.
+2. Implement portfolio-aligned tokens, shared layout, responsive footer, metadata, sitemap, and robots rules.
+3. Create typed domain models and adapters before the feature UI.
+4. Add `.env.example`; validate required variables at the server boundary.
+5. Record exact installed versions and commands in `docs/CURRENT-STATE.md`.
 
-## 4. Branding
+### Phase 1 — vertical MVP
 
-See `docs/BRANDING-AND-DESIGN-SYSTEM.md`. Portfolio tokens are mandatory for shell chrome.
-Product accent nuance is allowed only as a secondary accent, never as a purple-indigo AI-default theme.
+1. Implement one complete happy path from input to result.
+2. Add validation, errors, cancellation/retry where relevant, and loading states.
+3. Add unit/integration tests around the trust boundary.
+4. Verify privacy claims using browser network inspection.
 
-## 5. Domains and SEO
+### Phase 2 — hardening
 
-Planned subdomain: `compress.alexjungean.com`.
+1. Complete the approved MVP scope.
+2. Run accessibility, responsive, security, and failure-path tests.
+3. Deploy a Netlify preview and verify headers/metadata.
+4. Update docs with evidence; do not mark unimplemented features complete.
 
-Subdomains under `alexjungean.com` do **not** automatically hurt the main portfolio SEO.
-Google largely treats them as separate properties. Risks appear only if:
+### Phase 3 — production release
 
-- you duplicate thin content across subdomain and apex
-- you target identical commercial keywords with competing pages and no clear canonical strategy
+1. Provision/attach production services only with explicit user authorization.
+2. Configure `https://compress.alexjungean.com`, DNS, environment variables, and monitoring.
+3. Run the release checklist and a real production smoke test.
 
-Mitigations:
+## 7. Security/privacy requirements
 
-- Unique title/H1/meta per tool
-- Cross-link suite pages with descriptive anchors
-- Keep portfolio case-study pages distinct from tool utility pages
-- Consider a dedicated `.app` domain later if a tool wins enough organic traffic to justify brand split
+- Perform processing in a Web Worker where possible so large batches do not freeze the UI.
+- Validate MIME signature and decoded dimensions; do not trust the filename extension.
+- Revoke object URLs when files are removed or the page unmounts.
+- Never send file names, bytes, previews, or image-derived metadata to analytics.
+- Load heavy codecs on demand and define memory/error handling for oversized images.
 
-## 6. Phases
+## 8. Definition of done
 
-### Phase 0 — Scaffold (this repo state)
+- A network-level test confirms source file bytes never leave the browser.
+- A mixed batch produces correct per-file success/error states.
+- Changing quality or dimensions invalidates and regenerates prior results.
+- ZIP contents match successful output names and formats.
+- Keyboard-only and mobile users can complete the full workflow.
 
-- Docs + env examples + Netlify placeholder
-- No production traffic promise
+Additional release requirements:
 
-### Phase 1 — MVP tool
-
-- Working core UX on `compress.alexjungean.com`
-- Deploy preview on Netlify
-
-### Phase 2 — Hardening
-
-- Tests, a11y pass, analytics, rate limits where needed
-
-### Phase 3 — Premium
-
-- Auth via Supabase, paid features, API keys
-
-## 7. Definition of done for MVP
-
-- User can complete the primary action in under 60 seconds without an account
-- Branding recognizably matches alexjungean.com
-- Deployed on Netlify with env vars documented
-- No secrets in git
+- `npm run lint`, `npm run typecheck`, tests, and production build all pass.
+- WCAG 2.2 AA basics: keyboard workflow, visible focus, labels, contrast, and reduced motion.
+- Every public page includes the exact footer attribution from `docs/FOOTER-REQUIREMENT.md`.
+- No secrets, generated output, user files, or local environment values are committed.

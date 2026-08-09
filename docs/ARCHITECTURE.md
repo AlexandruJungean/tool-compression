@@ -1,37 +1,49 @@
 # Architecture
 
-## Goals
+## Runtime flow
 
-- Fast perceived performance for the primary action
-- Privacy-friendly defaults
-- Cheap free tier (prefer browser CPU over always-on servers)
-- Clear upgrade path to Supabase auth + Cloudflare R2 + paid processing
+```text
+User files
+-> browser validation
+-> Web Worker / WASM codec
+-> Blob result + object URL
+-> local download or client-created ZIP
 
-## Runtime topology
+No source image enters Netlify, Supabase, or Cloudflare R2 in the MVP.
+```
 
-| Layer | Choice | Responsibility |
-|---|---|---|
-| UI | Next.js App Router on Netlify | Tool UX, SEO pages, light API routes |
-| Auth / DB | Supabase | Accounts, quotas, durable records |
-| Blobs | Cloudflare R2 | Temporary or durable object storage |
-| CDN / DNS | Cloudflare + Netlify | Subdomain `compress.alexjungean.com` |
+## Platform responsibilities
 
-## MVP processing strategy
+| Platform | Responsibility |
+|---|---|
+| Next.js / Netlify | UI, SEO, validation, and bounded control-plane endpoints |
+| Supabase | Not required for the anonymous MVP. Reserve it for future auth, presets, quotas, and API metadata. |
+| Cloudflare R2 | Not required for the MVP. Reserve it for explicitly disclosed premium PDF/video jobs. |
 
-Browser-side image compression (JPEG/PNG/WebP/AVIF), batch, quality slider, ZIP download.
+## Repository target
 
-Client libraries (planned): browser-image-compression or WASM libvips, react-dropzone, jszip
+```text
+src/
+  app/              # routes, metadata, server boundaries
+  components/       # accessible reusable UI
+  features/         # product-specific UI + domain orchestration
+  lib/              # env, security, external clients, utilities
+  types/            # stable shared types only
+tests/              # integration/e2e where separation is useful
+supabase/
+  migrations/       # only when the product requires persistence
+public/
+  fonts/            # licensed/self-hosted Clash Display + Inter assets
+```
 
-## Security baseline
+Adapt the structure to the actual scaffold; do not add empty abstraction layers.
 
-- Never commit `.env`
-- Service-role Supabase key only on server
-- R2 credentials only on server
-- Short-lived signed URLs for private objects
-- Strict upload size/type validation when server receives files
-- CSP / security headers via `netlify.toml`
+## Engineering rules
 
-## Observability
-
-- Plausible or PostHog (privacy-first preference: Plausible)
-- Structured logs in Netlify functions for server jobs
+- Server-only modules use clear boundaries and never enter client bundles.
+- Environment validation fails early with safe messages.
+- External APIs/storage are behind small typed adapters.
+- User-provided content is untrusted at every boundary.
+- Expensive browser work uses Web Workers where practical.
+- Feature flags/limits are configured, documented, and enforced server-side when security-relevant.
+- No shared service across the five tools until two implemented products prove the same stable need.

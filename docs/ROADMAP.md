@@ -1,26 +1,35 @@
 # Roadmap
 
-## Now
+## Now — documentation foundation
 
-- [x] Private GitHub repo `tools-compression`
-- [x] Local clone under `~/projects/tools-compression`
-- [x] Planning docs + branding tokens + deployment notes
-- [ ] Phase 0 app scaffold (Next.js)
+- [x] Private GitHub repository `AlexandruJungean/tool-compression`
+- [x] WSL folder `~/projects/tool-compression`
+- [x] SSH `origin`
+- [x] Product, architecture, security, branding, SEO, testing, and deployment plans
+- [x] Dedicated `START-PROMPT.md`
+- [ ] Next.js application scaffold
 
-## Next
+## Next — MVP
 
-- [ ] MVP features: Browser-side image compression (JPEG/PNG/WebP/AVIF), batch, quality slider, ZIP download.
-- [ ] Netlify production domain `compress.alexjungean.com`
-- [ ] Basic analytics
+- [ ] Drop or select up to 20 JPEG, PNG, WebP, or AVIF images.
+- [ ] Compress in-browser without uploading source files.
+- [ ] Adjust quality and optional width/height while preserving aspect ratio.
+- [ ] Choose a supported output format and reprocess when settings change.
+- [ ] Preview before/after, bytes saved, and reduction percentage.
+- [ ] Download one result or all successful results as a ZIP.
+- [ ] Strip metadata by default while preserving correct visual orientation.
+
+## Release
+
+- [ ] Netlify preview validated
+- [ ] Required automated checks pass
+- [ ] Security/privacy claims verified
+- [ ] Production services provisioned with approval
+- [ ] `compress.alexjungean.com` DNS and TLS verified
+- [ ] Search Console/sitemap configured for indexable routes
 
 ## Later
 
-- [ ] PDF compression, video compression, API access, custom presets.
-- [ ] Public README polish / Product Hunt soft launch
-- [ ] Optional dedicated `.app` domain if organic demand justifies brand split
-
-## Non-goals this quarter
-
-- Shared auth platform across all tools
-- Mobile native apps
-- Guaranteeing unlimited server-side video at zero cost
+- [ ] PDF and video compression in the first release.
+- [ ] Accounts, billing, API keys, saved presets, or server-side queues.
+- [ ] Claims of unlimited support for formats/codecs not verified in target browsers.

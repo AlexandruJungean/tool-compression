@@ -1,6 +1,7 @@
 # Crushd — Compression Tool
 
-A privacy-first image compressor whose free workflow runs entirely in the browser.
+A planned privacy-first image compressor whose free workflow will run entirely
+in the browser after its release gates pass.
 
 **Planned URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
@@ -9,24 +10,41 @@ A privacy-first image compressor whose free workflow runs entirely in the browse
 
 > Compress files locally. Keep them private.
 
-## Approved foundation
+## Planned foundation
 
-- Next.js App Router + TypeScript + Tailwind CSS
-- Supabase for database/auth when the approved scope requires persistence
-- Cloudflare R2 for private object storage when the approved scope requires blobs
-- Netlify for previews and production deployment
+- Next.js App Router + TypeScript + Tailwind CSS will provide the application scaffold.
+- Netlify is the planned preview and production host after all release gates pass.
 - Dark visual system aligned with [alexjungean.com](https://alexjungean.com)
-- Anonymous primary workflow; accounts/premium features are later phases
+- The anonymous tool workflow will require no database, authentication, object storage,
+  upload endpoint, analytics, or telemetry.
 
-## MVP
+## Approved MVP contract
 
-- Drop or select up to 20 JPEG, PNG, WebP, or AVIF images.
-- Compress in-browser without uploading source files.
-- Adjust quality and optional width/height while preserving aspect ratio.
-- Choose a supported output format and reprocess when settings change.
-- Preview before/after, bytes saved, and reduction percentage.
-- Download one result or all successful results as a ZIP.
-- Strip metadata by default while preserving correct visual orientation.
+- The only compression registry entries will be `JPEG → JPEG`, `PNG → PNG`,
+  and `WebP → WebP`; compression will never change a file's format.
+- Source and derived bytes, filenames, file-linked dimensions, previews, or
+  fingerprints will never leave the browser.
+- Tool routes will load no analytics, telemetry, third-party scripts, remote
+  codecs, or upload clients. All application assets and codecs will be bundled
+  and served from the same origin.
+- Quality and optional dimensions will be adjustable while aspect ratio remains
+  locked by default.
+- Metadata will be stripped by default after orientation is applied to pixels.
+  PNG and WebP alpha will be preserved.
+- Animated images, AVIF, SVG, malformed/truncated files, and every format outside
+  the registry will be rejected locally.
+- Successful results will be previewable and downloadable individually or in a
+  client-created ZIP.
+
+Exact file signatures, browser gates, cleanup rules, fixtures, and Phase 0
+measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
+`docs/ARCHITECTURE.md`, and `docs/TESTING-AND-QUALITY.md`.
+
+## Current authorization gate
+
+Only Phase 0 scaffold, registry, synthetic-fixture, capability, privacy-proof,
+and resource-measurement work is authorized by `START-PROMPT.md`. Phase 1 MVP
+implementation must wait for recorded Phase 0 evidence and separate user approval.
 
 ## Read before implementation
 

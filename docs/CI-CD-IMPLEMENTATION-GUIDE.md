@@ -7,8 +7,9 @@ create the workflow files yet: the repository has no Next.js source scaffold,
 `package.json`, lockfile, test configuration, or automated tests. CI must not
 be enabled until those inputs exist and pass locally.
 
-The anonymous MVP processes image bytes in the browser. CI/CD must preserve
-that boundary; it must not introduce Supabase, R2, upload credentials, or a
+The anonymous MVP will process image bytes in the browser. Future CI/CD must
+preserve that boundary; it must not introduce analytics, telemetry, third-party
+scripts, Supabase, object storage, upload credentials, remote codecs, or a
 server-side compression path.
 
 ## 1. Purpose and activation trigger
@@ -24,10 +25,16 @@ Activate it only after the implementation pull request contains:
 - the required scripts from [`TESTING-AND-QUALITY.md`](TESTING-AND-QUALITY.md)
   plus `test:a11y`;
 - Vitest and Playwright configuration with deterministic local fixtures;
-- at least one unit, E2E, accessibility, and browser-network privacy test;
+- complete synthetic registry, malformed/truncated, metadata/orientation, alpha,
+  animation-rejection, capability, resource-limit, object-URL, offline, and
+  browser-network privacy tests;
 - a production build that succeeds with
   `npm ci --ignore-scripts && npm run build`; and
-- a reviewed Netlify/Next.js adapter configuration.
+- a reviewed Netlify/Next.js adapter configuration;
+- protected `main`, required approval controls, and a protected production
+  environment; and
+- a verified current Netlify API or UI mechanism that can promote the exact
+  tested immutable deploy/artifact without rebuilding it.
 
 ## 2. Prerequisites
 
@@ -56,9 +63,12 @@ narrow exception before changing this command. Playwright must start the built
 application through its committed `webServer` configuration and use no remote
 test data.
 
-Required acceptance fixtures cover JPEG, PNG, WebP, and AVIF only where the
-implemented codec is supported; metadata/orientation; mixed valid/invalid
-batches; quality and dimension changes; output naming; and ZIP contents.
+Required synthetic acceptance fixtures cover exactly `JPEG → JPEG`,
+`PNG → PNG`, and `WebP → WebP`; canonical MIME/signatures/extensions; metadata
+and orientations 1–8; PNG/WebP alpha; mixed valid/invalid batches; malformed and
+truncated containers; APNG/animated WebP rejection; AVIF/SVG rejection; measured
+resource boundaries; object URL cleanup; quality/dimension changes; output
+naming/signatures; and ZIP contents.
 
 ### Platform prerequisites
 
@@ -66,28 +76,25 @@ batches; quality and dimension changes; output naming; and ZIP contents.
 - A protected `main` branch and GitHub environment `production`.
 - `production` requires manual maintainer approval and permits deployment only
   from version tags whose commit is on protected `main`.
-- Netlify Git integration linked to this repository with deploy previews on and
-  production auto-publishing from `main` off.
+- A dedicated Netlify site with both Git-triggered builds and production
+  auto-publishing disabled. Preview uploads remain off until the exact-artifact
+  mechanism is verified.
 - The Netlify status context recorded before adding it to branch protection.
 - GitHub secret scanning and push protection enabled where available.
 - `compress.alexjungean.com` DNS/TLS configured only after the first approved
   production deploy is ready.
 
-### GitHub Actions runtime baseline (August 2026)
+### Future GitHub Actions supply-chain baseline
 
-Before activating any workflow, verify the current official action release and
-confirm its `action.yml` uses `runs.using: node24`. The minimum approved baseline
-at the date of this guide is:
+This is a Node-only project. Future workflows may use only actions directly
+required for checkout, Node setup, artifact transfer, and the explicitly
+approved security checks; do not add Python or uv setup.
 
-- `actions/checkout@v7`;
-- `actions/setup-node@v7` for Node workflows;
-- `astral-sh/setup-uv@v10` for Python/uv workflows, when applicable;
-- `gitleaks/gitleaks-action@v3` for Gitleaks, when applicable.
-
-The `node-version` input selects the application runtime and is independent from
-the action's internal Node 24 runtime. Do not copy older Node 20 action majors or
-use `ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION`. Configure Dependabot for
-`github-actions` updates after the workflow is activated.
+At activation, verify each action against its current official repository and
+runtime, then pin it to a reviewed full 40-character commit SHA. Mutable major,
+minor, tag, or branch references are forbidden. Record the human-readable
+release corresponding to each SHA in a comment and let Dependabot propose,
+never auto-merge, reviewed SHA updates.
 
 ---
 
@@ -100,8 +107,8 @@ must run on every pull request and push to `main`.
 
 **Triggers:** `pull_request`, pushes to `main`, and `workflow_dispatch`.
 
-Use Node 22, npm caching keyed by `package-lock.json`, and
-`npm ci --ignore-scripts` in each independent job.
+Use Node 22 and npm caching keyed by `package-lock.json`. Static checks may run
+independently, but the release candidate is built exactly once:
 
 - `CI / lint`
 
@@ -124,22 +131,18 @@ Use Node 22, npm caching keyed by `package-lock.json`, and
 - `CI / build`
 
   ```bash
+  npm ci --ignore-scripts
   npm run build
   ```
 
-- `CI / e2e`
+- `CI / artifact-tests` — retain the content-addressed build output, start that
+  exact artifact without rebuilding, and run E2E, accessibility, registry,
+  browser-capability, measured-limit, cleanup, offline, and privacy-boundary
+  tests against it.
 
-  ```bash
-  npm run build
-  npm run test:e2e
-  ```
-
-- `CI / accessibility`
-
-  ```bash
-  npm run build
-  npm run test:a11y
-  ```
+The artifact handoff mechanism and artifact shape must be verified with the
+installed Next.js/Netlify adapter before this workflow is created. No downstream
+job or deploy provider may rebuild source.
 
 The E2E suite must run Chromium on every pull request. Run Firefox and WebKit
 on protected `main` and release tags, or on every pull request once runtime is
@@ -147,8 +150,14 @@ acceptable.
 
 Compression-specific release blockers:
 
+- the registry is exactly `JPEG → JPEG`, `PNG → PNG`, and `WebP → WebP`;
 - network interception proves selected source bytes never leave the browser;
 - metadata is stripped by default without losing correct visual orientation;
+- PNG/WebP alpha is preserved and animation, AVIF, SVG, malformed/truncated
+  input, MIME/extension/signature conflict, and silent encoder fallback are rejected;
+- measured resource ceilings and runtime browser capability gates pass;
+- all registry paths work offline after bundled same-origin assets/codecs load;
+- object URLs, workers, and retained buffers are released on every cleanup path;
 - mixed batches retain independent progress/error state;
 - changing quality or dimensions invalidates and regenerates old results;
 - downloaded individual files and ZIP entries match visible names/formats; and
@@ -165,8 +174,9 @@ Compression-specific release blockers:
 - `Security / secret-scan` — run Gitleaks with redacted output over the
   pull-request range and a scheduled full-tree scan.
 - `Security / privacy-boundary` — run the Playwright network privacy test and
-  fail if source image bytes, payload-derived fingerprints, filenames, or
-  unexpected third-party requests leave the browser.
+  fail if source/derived image bytes, payload-derived fingerprints, filenames,
+  file-linked dimensions, or any processing-stage/third-party request leaves
+  the browser.
 
 Configure Dependabot weekly for `npm` and `github-actions`. Pin actions to
 reviewed commit SHAs; never auto-merge codec, image-processing, archive, or
@@ -174,17 +184,12 @@ Next.js updates.
 
 ### Netlify deploy previews
 
-Netlify Git integration creates a deploy preview for every non-draft pull
-request after GitHub CI starts. Use the existing Node 22 build:
-
-```bash
-npm ci --ignore-scripts && npm run build
-```
-
-Record the actual Netlify check context and require that exact context. The
-planned documentation name is `Netlify / Deploy Preview`; do not configure
-branch protection against that label until Netlify has emitted and confirmed
-it. Preview environment variables must contain no production-only secret.
+Netlify Git integration must not create an independent second build. Preview
+automation remains blocked until current Netlify documentation and a rehearsal
+prove how to upload the exact content-addressed candidate artifact without
+building it again. Record the immutable deploy ID, artifact digest, and actual
+status context before making that context required. Preview configuration must
+contain no production-only secret.
 
 ### `.github/workflows/release.yml`
 
@@ -192,16 +197,15 @@ it. Preview environment variables must contain no production-only secret.
 
 Jobs:
 
-1. `Release / verify` repeats lint, typecheck, unit, build, all-browser E2E,
-   accessibility, dependency audit, and privacy-boundary checks. It verifies
-   that the tag commit is on protected `main` and that version/changelog
-   metadata match.
+1. `Release / verify` verifies that the tag commit is on protected `main`,
+   version/changelog metadata match, all required checks passed once for that
+   commit, and the retained artifact digest/deploy ID matches the tested
+   build-once candidate. It does not rebuild or rerun artifact tests.
 2. `Release / deploy-production` enters the protected `production`
-   environment. With Netlify CLI pinned in `devDependencies`, deploy:
-
-   ```bash
-   npx netlify deploy --build --prod --message "${GITHUB_REF_NAME}"
-   ```
+   environment and promotes the exact previewed/tested immutable deploy. Do not
+   rebuild or run a deploy command with a build flag. No command is specified
+   here: release automation is blocked until a current, supported Netlify API
+   or UI exact-deploy promotion mechanism is verified and documented.
 
 3. `Release / smoke-production` checks the canonical HTTPS URL, redirects,
    security headers, footer attribution, primary compression path with a safe
@@ -221,9 +225,13 @@ approved release job only.
 - [ ] Add unit tests for validators, settings, result calculations, file names,
       and ZIP assembly.
 - [ ] Add codec/metadata/orientation regression fixtures.
-- [ ] Add browser network interception that fails on any source-byte upload.
+- [ ] Add alpha, animation/AVIF/SVG rejection, malformed/truncated, capability,
+      measured-limit, and object URL lifecycle fixtures/tests.
+- [ ] Add browser network interception that fails on any processing request or
+      third-party resource and an offline registry-path suite.
 - [ ] Add E2E and accessibility coverage for the complete anonymous workflow.
-- [ ] Run all scripts and the Netlify build locally in WSL.
+- [ ] Run all scripts and one clean production build locally in WSL; run
+      artifact tests against that exact output without rebuilding.
 
 ### Stage B — add non-deploying automation
 
@@ -237,10 +245,13 @@ approved release job only.
 
 ### Stage C — enable previews
 
-- [ ] Link the separate Netlify site.
+- [ ] Verify from current Netlify documentation and a rehearsal how the exact
+      tested candidate artifact becomes an immutable preview deploy.
+- [ ] Link the separate Netlify site only after that mechanism is approved.
 - [ ] Confirm Node 22 and the build/publish behavior with the current Next.js
       adapter.
-- [ ] Enable deploy previews, but keep production auto-publish disabled.
+- [ ] Enable exact-artifact preview uploads, but keep Git builds and production
+      auto-publish disabled.
 - [ ] Verify a preview on Chromium, Firefox, WebKit, mobile, and keyboard flow.
 - [ ] Confirm preview headers, indexing policy, footer, and no app secrets.
 
@@ -248,10 +259,12 @@ approved release job only.
 
 - [ ] Create the protected `production` environment and reviewers.
 - [ ] Add Netlify credentials only to that environment.
-- [ ] Add the pinned Netlify CLI and `release.yml`.
+- [ ] Verify and document the current API/UI mechanism that promotes the exact
+      tested preview deploy to production without rebuilding; do not invent a CLI command.
+- [ ] Add release automation only after that mechanism passes a rehearsal.
 - [ ] Dry-run `Release / verify` without deployment.
 - [ ] Test a first approved deploy and production smoke.
-- [ ] Rehearse republishing the prior immutable Netlify deploy.
+- [ ] Rehearse promoting and restoring immutable Netlify deploy IDs without rebuilding.
 - [ ] Configure DNS/TLS and canonical redirects after the site is ready.
 
 ## 5. Required branch protection checks
@@ -266,8 +279,7 @@ Required checks:
 - `CI / typecheck`
 - `CI / unit`
 - `CI / build`
-- `CI / e2e`
-- `CI / accessibility`
+- `CI / artifact-tests`
 - `Security / dependency-review`
 - `Security / codeql`
 - `Security / secret-scan`
@@ -285,8 +297,10 @@ Release jobs are environment/tag gates, not merge checks.
   and Netlify adapter changes as high-review dependencies.
 - Run CodeQL for JavaScript/TypeScript and Gitleaks with `--redact`.
 - Enable GitHub push protection; never paste a finding into logs or issues.
-- Verify CSP/security headers and that no analytics or remote logging receives
-  filenames, image bytes, dimensions tied to a file, or payload fingerprints.
+- Verify CSP/security headers prohibit analytics, telemetry, remote logging,
+  third-party scripts, remote codecs, and upload calls on tool routes.
+- Fail if any request receives filenames, source/derived bytes, dimensions tied
+  to a file, previews, or payload fingerprints.
 - Generate an SBOM for releases if the selected Netlify build path supports a
   retained artifact; attach it to release evidence, not the public UI.
 
@@ -317,12 +331,16 @@ site URL and feature limits are configuration, not secrets.
 
 ### Release
 
-1. Merge a fully reviewed pull request with all required checks and deploy
-   preview green.
-2. Update version/changelog and verify the release candidate locally.
-3. Create an annotated, unique `vX.Y.Z` tag on protected `main`.
-4. Let `Release / verify` complete.
-5. Approve `Release / deploy-production`.
+1. Merge a fully reviewed pull request with all required non-deploying checks.
+2. Update version/changelog and create an annotated, unique `vX.Y.Z` tag on
+   protected `main`.
+3. For that tag, install from the lockfile, build the release candidate once,
+   run the complete artifact test suite once against that exact output, and
+   create an immutable non-production deploy from the same bytes.
+4. Let `Release / verify` validate the retained check evidence, artifact digest,
+   and deploy ID without rebuilding or rerunning the artifact suite.
+5. Approve promotion of the exact tested immutable deploy only through the
+   separately verified current Netlify API/UI mechanism.
 6. Require `Release / smoke-production` before publishing release notes.
 7. Record tag, commit, Netlify deploy ID, Node/npm/lockfile versions, test
    summary, and known limitations.
@@ -331,20 +349,28 @@ Never move or reuse a failed release tag.
 
 ### Rollback
 
-In Netlify Deploys, select the last known-good immutable production deploy and
-publish it. Re-run the production smoke checks, then revert the faulty change
-through a pull request and issue a new patch release. Do not rebuild old source
-and call it the same release.
+Use only the separately verified current Netlify API/UI mechanism to restore the
+last known-good immutable deploy ID without rebuilding it. Release automation
+and rollback remain blocked until that mechanism is documented and rehearsed.
+After restoration, run production smoke checks, revert the faulty change through
+a pull request, and issue a new patch release. Never rebuild old source and call
+it the same release.
 
 ## 10. First-run validation checklist
 
 - [ ] Node 22 and `npm ci --ignore-scripts` are visible in every job.
 - [ ] Exact required check names appear on a test pull request.
 - [ ] A fork pull request receives no `production` secret.
-- [ ] Lint, type, unit, build, E2E, and accessibility failures block merge.
+- [ ] Lint, type, unit, build, and artifact-test (E2E/accessibility/privacy)
+      failures block merge.
 - [ ] A source-byte network request fails `Security / privacy-boundary`.
 - [ ] Metadata/orientation and ZIP fixtures pass in all supported browsers.
+- [ ] Exact registry, alpha, animation/AVIF/SVG rejection, malformed/truncated
+      input, capability, measured-limit, and cleanup fixtures pass.
+- [ ] Every registry path passes offline after same-origin assets/codecs load.
 - [ ] Netlify preview is generated and contains no production credential.
+- [ ] Preview deploy ID/digest matches the build-once artifact and production
+      promotion does not rebuild it.
 - [ ] Pushing to `main` does not publish production.
 - [ ] A release tag pauses for `production` approval.
 - [ ] Canonical URL, TLS, redirects, headers, footer, and local processing pass
@@ -367,5 +393,7 @@ after material deployment changes.
 **Do not activate yet.** First create the Next.js/TypeScript source scaffold,
 `package.json`, `package-lock.json`, test configurations, and real lint,
 typecheck, unit, E2E, accessibility, build, and privacy-boundary tests. Until
-those exist and pass locally, no workflow file or production deployment should
-be added.
+those exist and pass locally against one exact build artifact—and protected
+`main`, approval controls, synthetic fixtures, measured limits, browser gates,
+and a verified exact-deploy promotion mechanism exist—no workflow file, preview
+automation, or production deployment should be added.

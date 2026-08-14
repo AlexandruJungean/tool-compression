@@ -2,65 +2,95 @@
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
-**Status:** approved plan; implementation not started
-**Last updated:** 2026-08-09
+**Status:** approved planning scaffold; implementation not started
+**Last updated:** 2026-08-14
 
 ## 1. Product decision
 
-A privacy-first image compressor whose free workflow runs entirely in the browser.
+The planned product will be a privacy-first image compressor whose free
+workflow runs entirely in the browser.
 
 Public tagline:
 
 > Compress files locally. Keep them private.
 
-The product is independently implemented. Similar products may establish the
+The product will be independently implemented. Similar products may establish the
 category, but their code, brand, copy, and interface are not implementation sources.
 
 ## 2. MVP scope
 
-- Drop or select up to 20 JPEG, PNG, WebP, or AVIF images.
-- Compress in-browser without uploading source files.
-- Adjust quality and optional width/height while preserving aspect ratio.
-- Choose a supported output format and reprocess when settings change.
+- Implement exactly three same-format registry entries: `JPEG → JPEG`,
+  `PNG → PNG`, and `WebP → WebP`.
+- Process source files and create previews, outputs, and ZIPs entirely in the
+  browser. No source/derived bytes, filenames, file-linked dimensions, or
+  fingerprints may leave the browser.
+- Adjust quality and optional width/height while preserving aspect ratio by default.
 - Preview before/after, bytes saved, and reduction percentage.
-- Download one result or all successful results as a ZIP.
-- Strip metadata by default while preserving correct visual orientation.
+- Download one result or all successful results as a client-created ZIP.
+- Apply orientation to pixels and then strip metadata by default. Preserve alpha
+  for PNG and WebP.
+- Enforce the MIME/signature, animation, capability, cleanup, and measured
+  resource-limit contracts in the product, architecture, security, and testing docs.
 
 ## 3. Explicit non-goals
 
-- PDF and video compression in the first release.
-- Accounts, billing, API keys, saved presets, or server-side queues.
-- Claims of unlimited support for formats/codecs not verified in target browsers.
+- Format conversion of any kind.
+- AVIF or SVG support; both remain disabled unless a separate, browser-tested
+  release is explicitly approved.
+- Animated PNG or WebP; animation must be rejected rather than reduced to one frame.
+- PDF/video compression, accounts, billing, API keys, saved presets, server-side
+  queues, uploads, remote codecs, analytics, or telemetry on tool routes.
+- Claims of support, privacy, or resource capacity not backed by recorded tests.
 
 ## 4. Routes
 
 - `/` — compressor, instructions, privacy statement, FAQ, and footer
-- `/privacy` — exact client-side processing and analytics disclosure
+- `/privacy` — exact client-side processing and no-analytics disclosure
 - `/terms` — acceptable use and warranty limitations
 
 ## 5. Technical boundaries
 
 - **Application:** Next.js App Router, React, TypeScript, Tailwind CSS.
-- **Database/Auth:** Not required for the anonymous MVP. Reserve it for future auth, presets, quotas, and API metadata.
-- **Object storage:** Not required for the MVP. Reserve it for explicitly disclosed premium PDF/video jobs.
-- **Hosting:** Hosts the Next.js application and static assets only for the MVP.
+- **Tool-route boundary:** `/` will be 100% local after same-origin application
+  assets/codecs load. It will use no third-party script, analytics, telemetry,
+  remote codec, upload, database, storage, or processing endpoint.
+- **Database/Auth/Object storage:** Not part of this MVP and not present in its
+  environment contract. Any future use requires separate product/security approval
+  and must not silently change the local tool route.
+- **Hosting:** Will host the Next.js application and bundled same-origin assets/codecs only.
 - **Dependencies:** use package managers to install current stable releases; never invent versions.
-- **Secrets:** server-only keys must never use a `NEXT_PUBLIC_` prefix.
-- **Supabase:** enable RLS for every exposed table and never expose the secret/service key.
+- **Secrets:** The anonymous MVP requires no application secret. Any future
+  secret requires separate scope and must never enter a public bundle or tool route.
 
 ## 6. Delivery phases
 
 ### Phase 0 — foundation
 
-1. Scaffold Next.js with strict TypeScript, Tailwind, ESLint, tests, and Netlify config.
-2. Implement portfolio-aligned tokens, shared layout, responsive footer, metadata, sitemap, and robots rules.
-3. Create typed domain models and adapters before the feature UI.
-4. Add `.env.example`; validate required variables at the server boundary.
-5. Record exact installed versions and commands in `docs/CURRENT-STATE.md`.
+Phase 0 is the only phase currently authorized:
+
+1. Scaffold Next.js with strict TypeScript, Tailwind, ESLint, local tests, and
+   the existing non-runnable Netlify planning scaffold.
+2. Create the typed format registry with only `JPEG → JPEG`, `PNG → PNG`, and
+   `WebP → WebP`, plus input-signature and unsupported-format rejection rules.
+3. Add redistributable synthetic fixtures and local capability probes for decode,
+   encode, orientation, metadata stripping, alpha, animation rejection, malformed
+   and truncated input, and output MIME/signature verification.
+4. Measure per-file bytes, decoded pixel area, longest edge, batch totals,
+   concurrency, processing timeout, and peak memory across the approved browser
+   and device matrix. Record exact evidence and choose conservative ceilings;
+   do not invent limits before measurement.
+5. Prove with network interception that initial tool loading requests only
+   same-origin assets and that processing emits no requests. After the route and
+   codec assets load, prove every registry path works with networking disabled.
+6. Record versions, measurements, browser results, commands, and unresolved
+   failures in `docs/CURRENT-STATE.md`, then stop for user review.
+
+Phase 0 must not publish format routes or autonomously proceed to the full MVP.
+Phase 1 requires all Phase 0 gates to pass and separate user authorization.
 
 ### Phase 1 — vertical MVP
 
-1. Implement one complete happy path from input to result.
+1. After approval, implement one complete same-format happy path from input to result.
 2. Add validation, errors, cancellation/retry where relevant, and loading states.
 3. Add unit/integration tests around the trust boundary.
 4. Verify privacy claims using browser network inspection.
@@ -75,20 +105,34 @@ category, but their code, brand, copy, and interface are not implementation sour
 ### Phase 3 — production release
 
 1. Provision/attach production services only with explicit user authorization.
-2. Configure `https://compress.alexjungean.com`, DNS, environment variables, and monitoring.
+2. Configure `https://compress.alexjungean.com`, DNS, approved public
+   environment values, and external availability checks that load no script and
+   receive no file-linked data.
 3. Run the release checklist and a real production smoke test.
 
 ## 7. Security/privacy requirements
 
-- Perform processing in a Web Worker where possible so large batches do not freeze the UI.
-- Validate MIME signature and decoded dimensions; do not trust the filename extension.
-- Revoke object URLs when files are removed or the page unmounts.
-- Never send file names, bytes, previews, or image-derived metadata to analytics.
-- Load heavy codecs on demand and define memory/error handling for oversized images.
+- Perform processing in a Web Worker where supported by the approved capability matrix.
+- Accept only files whose declared MIME/extension, byte signature, full decode,
+  still-image state, and measured resource ceilings satisfy the product contract.
+- Apply orientation before re-encoding, copy no metadata, and preserve PNG/WebP alpha.
+- Revoke object URLs after replacement/removal/download cleanup, batch reset, and
+  unmount; terminate workers and release retained buffers on cancellation/reset.
+- Bundle assets/codecs same-origin. Tool routes must make no analytics, telemetry,
+  remote-codec, upload, logging, or other processing requests.
+- Reject unavailable capabilities, oversized resources, malformed/truncated data,
+  animation, AVIF, and SVG locally with actionable per-file errors; never fall back
+  to a server or another output format.
 
 ## 8. Definition of done
 
-- A network-level test confirms source file bytes never leave the browser.
+- The implemented registry is exactly `JPEG → JPEG`, `PNG → PNG`, and `WebP → WebP`.
+- Network interception confirms no source/derived bytes, filenames, file-linked
+  dimensions, or fingerprints leave the browser and no third-party request occurs.
+- Each registry path succeeds offline after its same-origin assets/codecs are loaded.
+- Signatures, MIME values, extensions, orientation, metadata removal, alpha, animation
+  rejection, malformed/truncated rejection, capability gates, object URL cleanup,
+  and measured ceilings pass synthetic-fixture tests.
 - A mixed batch produces correct per-file success/error states.
 - Changing quality or dimensions invalidates and regenerates prior results.
 - ZIP contents match successful output names and formats.

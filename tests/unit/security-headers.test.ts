@@ -12,9 +12,11 @@ describe("artifact security headers", () => {
     expect(source).not.toMatch(/google-analytics|hotjar|sentry|segment/i);
   });
 
-  it("keeps netlify.toml as a non-runnable planning scaffold", () => {
+  it("does not give Netlify a rebuild command", () => {
     const source = readFileSync("netlify.toml", "utf8");
-    const active = source.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith("#"));
-    expect(active).toEqual([]);
+    expect(source).toMatch(/publish = "out"/);
+    expect(source).toMatch(/ignore = "exit 0"/);
+    expect(source).toMatch(/NODE_VERSION = "22"/);
+    expect(source).not.toMatch(/^\s*command\s*=/m);
   });
 });

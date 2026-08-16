@@ -1,50 +1,72 @@
 # Deployment
 
-**Status:** future runbook only. The local static artifact and `_headers` file
-exist. There is no Netlify site, workflow, or deployment to run today.
+**Status:** production is live. Git builds stay disconnected. No workflow or
+commit was created for this release.
 
 ## Environments
 
 | Environment | URL |
 |---|---|
-| Local | `http://localhost:3000` |
-| Preview | Netlify Deploy Preview |
+| Local artifact | `http://127.0.0.1:3017` after `npm run build && npm start` |
+| Preview | `https://6a81de935cf1576327159643--crushd-compress.netlify.app` |
 | Production | `https://compress.alexjungean.com` |
 
-## Netlify
+## Exact artifact
 
-- Do not link or deploy this repository while `netlify.toml` is a non-runnable
-  planning scaffold.
-- Activation requires application code, `package.json`, committed
-  `package-lock.json`, stable local scripts, synthetic fixtures, passing tests,
-  a clean local production build, protected `main`, required review, and a
-  protected production approval control.
-- The future candidate must be installed once from its lockfile, built once,
-  and tested against that exact immutable output. Preview and production must
-  consume the same content-addressed artifact; they must not rebuild source.
-- Any production deploy invocation that includes a build step is prohibited
-  because it creates an untested second build.
-- Do not invent a Netlify CLI promotion command. Release automation remains
-  blocked until current Netlify documentation and a local rehearsal verify an
-  API or UI mechanism that promotes the exact tested deploy/artifact to
-  production. Record its deploy ID and digest in release evidence.
-- At activation, verify the selected Node version and Next.js adapter behavior
-  against the installed versions and current Netlify documentation.
-- Configure only approved environment names in Netlify, never values in committed files.
+The app is a static export (`output: "export"`). `npm run build` writes an
+immutable `out/` directory. Preview and production must upload those bytes.
+A deploy invocation that includes a build step is prohibited.
 
-## Browser-local deployment boundary
+Verified from current Netlify documentation (2026-08-16), not invented:
 
-The future site will serve only the application and bundled same-origin assets,
-fonts, workers, and codecs. The tool route will use no Supabase, object storage,
-remote codec, upload endpoint, third-party script, analytics, or telemetry.
-No such resource or credential may be provisioned for this MVP.
+1. Draft / preview upload of a prebuilt directory:
+   `netlify deploy --dir=out --no-build`
+   Official CLI flag `--no-build`: do not run a build command before deploying.
+2. Draft via API: create a deploy with `"draft": true` using the
+   [file-digest or ZIP methods](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api).
+3. Promote or roll back the exact deploy ID:
+   `POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`
+   Official API: restores that deploy and makes it the live site.
+
+Do not use Git-triggered Netlify builds. `netlify.toml` sets `ignore = "exit 0"`
+so an accidental Git connection skips the build. Git builds and production
+auto-publish must also stay disabled in the Netlify UI.
+
+`netlify deploy --prod` uploads files again as a new production deploy. Prefer
+restore of the already-smoked draft ID so production is the same deploy, not a
+second upload.
+
+## Local rehearsal
+
+```bash
+npm ci --ignore-scripts
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+# other terminal:
+BASE_URL=http://127.0.0.1:3017 npm run smoke
+E2E_PORT=3017 CI=1 npm run test:e2e
+```
+
+`npm start` serves `out/` with Netlify-style clean URLs, `404.html`, and
+`public/_headers`. It does not run Next.js.
+
+## Netlify site
+
+Dedicated site `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`),
+no Git repo, no build command.
+
+First production deploy ID: `6a81de935cf1576327159643`.
+
+Do not provision Supabase, object storage, analytics, or upload credentials.
 
 ## DNS
 
-Add the `compress` subdomain only after an exact-artifact production mechanism
-has been verified, the release gates pass, and the user explicitly authorizes
-the remote change. Follow Netlify's current custom-domain target; do not guess a
-CNAME. Verify TLS and canonical redirects after DNS propagation.
+`compress.alexjungean.com` is a managed NETLIFY record on the existing
+`alexjungean.com` zone. TLS uses the existing `*.alexjungean.com` certificate
+(expires 2026-11-14). HTTP requests 301 to HTTPS.
 
 ## SSH repository
 

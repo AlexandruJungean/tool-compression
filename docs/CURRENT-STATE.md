@@ -1,27 +1,44 @@
 # Current state
 
 **Date:** 2026-08-16
-**Stage:** Phase 2 local hardening complete; Netlify preview not authorized
-**Next action:** review the local hardening evidence, then authorize a Netlify preview separately if wanted
+**Stage:** Phase 3 production is live on the compress subdomain
+**Next action:** Search Console for the production host if indexing is authorized; WebKit and photographic ceilings remain open
 
 | Item | Status |
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-compression` |
 | Local WSL path | `~/projects/tool-compression` |
 | `origin` | `git@github.com:AlexandruJungean/tool-compression.git` |
-| Next.js app | Phase 2 static-export compressor (`next@16.3.1`, React 19.2.8) |
-| Typed compression registry | `JPEG → JPEG`, `PNG → PNG`, `WebP → WebP` |
-| Browser capability matrix | pass on Chromium 151, Firefox 153, mobile Chromium 151 |
-| Resource ceilings | Phase 1 enforces measured pixel/edge/concurrency/timeout values |
-| Privacy/offline evidence | pass on the measured browsers, including the Phase 1 UI |
-| Accessibility | axe WCAG 2 A/AA/2.2 AA pass on `/`, `/privacy`, `/terms`, and a mixed batch |
-| Security headers | present on the local static artifact (CSP, nosniff, DENY, Permissions-Policy) |
-| Automated tests | lint, typecheck, 36 unit/component, 84 e2e, 12 a11y, production build |
-| Supabase / R2 / Netlify | not provisioned |
-| Production domain | planned `https://compress.alexjungean.com` |
+| Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
+| Production URL | `https://compress.alexjungean.com` |
+| Default Netlify URL | `https://crushd-compress.netlify.app` |
+| Published deploy | `6a81de935cf1576327159643` (exact local `out/`, no Netlify rebuild) |
+| Git-triggered builds | not connected |
+| Supabase / R2 | not provisioned |
 
-No GitHub workflow, commit, or push was performed. `netlify.toml` remains a
-comment-only planning scaffold.
+No GitHub workflow, commit, or push was performed.
+
+## Production evidence
+
+| Check | Result |
+|---|---|
+| Draft smoke | pass — `https://6a81de935cf1576327159643--crushd-compress.netlify.app` |
+| Restore of that deploy ID | published 2026-08-16T16:00:45Z |
+| `https://compress.alexjungean.com` smoke | pass |
+| `https://crushd-compress.netlify.app` smoke | pass |
+| HTTP → HTTPS | 301 to `https://compress.alexjungean.com/` |
+| TLS | existing `*.alexjungean.com` certificate, expires 2026-11-14 |
+| Security headers | CSP, `nosniff`, `X-Frame-Options: DENY` present on production |
+| Indexing | pages remain `noindex`; `robots.txt` disallows `/` |
+
+Smoke is HTTP-only: no script execution and no file upload.
+
+## Exact-artifact path used
+
+1. `npm run build` locally → `out/`
+2. `netlify deploy --dir=out --no-build --site crushd-compress` (draft)
+3. `POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`
+4. Assign `compress.alexjungean.com` on the dedicated site (Netlify DNS already managed the apex)
 
 ## Phase 2 local evidence
 
@@ -33,17 +50,7 @@ comment-only planning scaffold.
 - Unknown routes render the local 404 page with the required footer.
 - Artifact responses include a same-origin CSP (`worker-src 'self' blob:`,
   `connect-src 'self'`) and do not set `no-store`.
-- Pages remain `noindex`; `robots.txt` disallows `/`.
 - Muted text token is `#9a9a9a` so body hints meet 4.5:1 on the lifted tool surface.
-
-## Phase 1 behavior
-
-`/` is the compressor. Adding still JPEG, PNG, or WebP files starts Smart
-compression immediately. Smart mode keeps format and dimensions, applies
-orientation, strips metadata, preserves PNG/WebP alpha, and keeps the original
-when the candidate is not smaller. Advanced settings stay closed and regenerate
-affected files when quality or max width/height change. Successful files can be
-downloaded individually or as a client-created ZIP.
 
 ## Adopted Phase 0 defaults
 
@@ -68,6 +75,7 @@ npm test
 npm run build
 npm run test:e2e
 npm run test:a11y
+npm run smoke
 ```
 
 | Command | Result (2026-08-16) |
@@ -78,12 +86,12 @@ npm run test:a11y
 | `npm run build` | pass |
 | `npm run test:e2e` | 84 tests pass (Chromium, Firefox, mobile Chromium) |
 | `npm run test:a11y` | 12 tests pass (same browsers) |
+| Draft / production smoke | pass |
 
 ## Unresolved gates
 
-1. Netlify preview, site, DNS, and production deploy remain separately authorized
+1. Search Console / indexing for `compress.alexjungean.com` (pages stay `noindex`)
 2. WebKit capability, privacy, and offline proofs
 3. Photographic per-file byte and peak-memory ceilings
-4. Node 24 local vs documented Netlify/CI Node 22
-5. No workflow or CI
-6. Pages remain `noindex` until a release is authorized
+4. Node 24 local vs documented Netlify/CI Node 22 (static artifact; no server runtime)
+5. GitHub workflows still not added

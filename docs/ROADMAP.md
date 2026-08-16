@@ -1,6 +1,6 @@
 # Roadmap
 
-## Now — Phase 2 local hardening complete, waiting for review
+## Now — production live, waiting for review
 
 - [x] Phase 0 scaffold, registry, fixtures, measurements, and privacy proofs
 - [x] Approve Phase 0 Smart defaults and measured ceilings for Phase 1
@@ -11,11 +11,12 @@
 - [x] Enforce measured ceilings, runtime capability gates, and cleanup
 - [x] Prove above-fold access, zero-extra-click processing, and mixed-batch errors
 - [x] Accessibility scan, keyboard/mobile review, security headers, and failure-path polish
+- [x] Netlify exact-artifact preview and production on `compress.alexjungean.com`
 
-## Next — preview and release, blocked pending approval
+## Next — indexing and remaining gates
 
-- [ ] Do not mark a Netlify preview complete without a separately authorized deploy
-- [ ] Production services, DNS, and indexing remain later gated steps
+- [ ] Search Console / sitemap only after indexing is explicitly authorized
+- [ ] Pages stay `noindex` until that authorization
 
 ## Phase 1 — done locally
 
@@ -25,13 +26,13 @@
 - [x] Preview results and download individual files or a client-created ZIP.
 - [x] Enforce measured ceilings, runtime capability gates, and complete cleanup.
 
-## Release — future, gated
+## Release — production live, remaining gates
 
-- [ ] Netlify preview validated
-- [ ] Required automated checks pass
-- [ ] Security/privacy claims verified
-- [ ] Production services provisioned with approval
-- [ ] `compress.alexjungean.com` DNS and TLS verified
+- [x] Netlify preview validated
+- [x] Required local automated checks pass
+- [x] Security headers and HTTP-only production smoke verified
+- [x] Production services provisioned with approval (Netlify site only)
+- [x] `compress.alexjungean.com` DNS and TLS verified
 - [ ] Search Console/sitemap configured for indexable routes
 
 ## Outside the approved roadmap

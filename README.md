@@ -6,7 +6,7 @@ in the browser after its release gates pass.
 **Planned URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
 **GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
-**Status:** Phase 2 local hardening complete; Netlify preview is not authorized
+**Status:** live at <https://compress.alexjungean.com>; pages remain `noindex`
 
 > Compress files locally. Keep them private.
 
@@ -42,9 +42,9 @@ measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
 
 ## Current authorization gate
 
-Phase 0, Phase 1, and local Phase 2 hardening are complete. Creating a Netlify
-site, deploying a preview, enabling CI, or changing DNS still requires a
-separate explicit authorization. Do not commit or push unless asked.
+The compressor is live on `https://compress.alexjungean.com` from the exact
+local `out/` artifact. Pages stay `noindex`. Enabling Search Console, CI, or a
+Git commit still requires a separate explicit authorization.
 
 ## Read before implementation
 

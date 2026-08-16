@@ -2,7 +2,7 @@
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
-**Status:** Phase 2 local hardening complete; Netlify preview not authorized
+**Status:** Phase 3 production is live on `https://compress.alexjungean.com`
 **Last updated:** 2026-08-16
 
 ## 1. Product decision
@@ -105,6 +105,9 @@ Phase 2 local hardening is complete. A Netlify preview was not deployed.
 4. Update docs with evidence; do not mark unimplemented features complete.
 
 ### Phase 3 — production release
+
+Phase 3 production is live on `https://compress.alexjungean.com`. Search Console
+and indexing were not authorized.
 
 1. Provision/attach production services only with explicit user authorization.
 2. Configure `https://compress.alexjungean.com`, DNS, approved public

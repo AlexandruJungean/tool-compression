@@ -78,3 +78,16 @@ Every public page must render:
 > Developed by [Alexandru Jungean](https://alexjungean.com)
 
 The exact implementation contract is in `docs/FOOTER-REQUIREMENT.md`.
+
+## First-page efficiency contract
+
+The homepage opens directly on the image drop/picker surface. Adding valid
+images starts **Smart compression automatically**; there is no extra start
+button on the default path. A collapsed **Advanced settings** disclosure
+allows quality and dimensions to be changed, then regenerates affected
+results without navigation.
+
+The numeric encoder defaults and resource ceilings are release decisions
+produced by Phase 0 browser benchmarks, not guessed values. The complete
+normative interaction contract is in
+[`docs/UX-AND-INTERACTION.md`](docs/UX-AND-INTERACTION.md).

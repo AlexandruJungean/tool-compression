@@ -51,3 +51,10 @@ billing, API keys, saved presets, server-side queues, remote codecs, uploads,
 analytics, and telemetry are prohibitions—not future checklist items. They
 remain unavailable unless a separate product/security proposal, browser evidence,
 and explicit approval establish a new release scope.
+
+## Interaction-efficiency gates
+
+- [x] Document the tool-first, automatic Smart-mode interaction contract.
+- [ ] Benchmark per-format Smart defaults, concurrency, and resource ceilings.
+- [ ] Prove above-fold access, zero-extra-click processing, keyboard flow,
+  mobile flow, and non-blocking worker behavior before Phase 1 release.

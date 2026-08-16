@@ -101,3 +101,19 @@ Failure must disable the format without a server or alternate-format fallback.
   and must consume the exact locally tested artifact without rebuilding.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
+
+## First-page efficiency acceptance suite
+
+- At 360×800 and 1366×768, the file input/drop surface is usable without
+  scrolling past marketing content.
+- Adding one valid file reaches processing/results with zero extra clicks.
+- **Advanced settings** is closed initially, keyboard operable, and does not
+  block the default workflow.
+- Smart mode uses only benchmark-approved per-format settings, keeps
+  dimensions/format, and never replaces an input with a larger candidate.
+- Changing quality/dimensions invalidates and regenerates only affected
+  outputs; **Reset to Smart** restores measured defaults.
+- Clipboard image files follow the same signature/decode checks; pasted URLs
+  cause no fetch.
+- Heavy processing does not block keyboard interaction or progress updates
+  beyond the measured responsiveness budget.

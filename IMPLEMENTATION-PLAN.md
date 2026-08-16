@@ -3,7 +3,7 @@
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
 **Status:** approved planning scaffold; implementation not started
-**Last updated:** 2026-08-14
+**Last updated:** 2026-08-16
 
 ## 1. Product decision
 
@@ -144,3 +144,23 @@ Additional release requirements:
 - WCAG 2.2 AA basics: keyboard workflow, visible focus, labels, contrast, and reduced motion.
 - Every public page includes the exact footer attribution from `docs/FOOTER-REQUIREMENT.md`.
 - No secrets, generated output, user files, or local environment values are committed.
+
+## 9. First-page interaction contract
+
+- `/` begins with the drop/picker surface above the fold; supporting
+  instructions, FAQ, and legal copy remain below the tool.
+- Adding valid images starts Smart compression immediately. No additional
+  “Compress” click is required for the default path.
+- Smart mode preserves the format and dimensions, applies orientation,
+  strips metadata, preserves PNG/WebP alpha, and keeps the original when a
+  candidate output is not smaller.
+- Per-format encoder parameters, concurrency, and limits must come from
+  Phase 0 measurements. Phase 1 cannot ship a guessed numeric default.
+- **Advanced settings** is closed by default and exposes only controls
+  relevant to the selected formats: quality and optional dimensions.
+  Changing a setting invalidates and regenerates affected outputs.
+- Clipboard image files may use the same local validation path. Text/URL
+  paste must never trigger remote fetching.
+
+`docs/UX-AND-INTERACTION.md` is normative for layout, states, focus,
+mobile behavior, default calibration, and performance.

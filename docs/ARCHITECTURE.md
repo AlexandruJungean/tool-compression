@@ -83,3 +83,17 @@ Initial route and codec loading may issue same-origin static GET requests only.
 No third-party script/resource is allowed. After those bundled assets load,
 selecting, inspecting, processing, previewing, retrying, and downloading files
 must issue zero network requests and must succeed while the browser context is offline.
+
+## Interaction performance boundary
+
+The first page performs no blocking data fetch and loads no remote service.
+The drop/picker and basic shell render before heavy codecs. Codecs may be
+prefetched during browser idle time and must otherwise load on first valid
+input from the same origin. Decode/encode work runs in bounded workers where
+the measured capability matrix permits it.
+
+Smart processing begins after local validation. The queue exposes per-file
+states and keeps unrelated files responsive. Worker concurrency, decoded
+pixel ceilings, ZIP memory limits, and timeouts are selected from Phase 0
+measurements. Reset/remove/unmount terminates work and releases object URLs,
+buffers, and worker references.

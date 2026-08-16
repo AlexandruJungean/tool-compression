@@ -119,3 +119,22 @@ download. A browser encoder fallback to another format is an error.
 - Changing quality or dimensions invalidates and regenerates prior results.
 - ZIP contents match successful output names and formats.
 - Keyboard-only and mobile users can complete the full workflow.
+
+## First-page efficiency contract
+
+The default path is: **drop/pick images → automatic Smart processing →
+inspect/download results**. The tool is the first substantial element on
+`/`; no marketing CTA or configuration gate precedes it.
+
+Smart mode is a policy, not an unverified fixed quality number:
+
+1. keep the input format and original pixel dimensions;
+2. normalize orientation and strip metadata;
+3. preserve PNG/WebP alpha;
+4. use the per-format parameters selected by the Phase 0 benchmark;
+5. emit the candidate only when it is valid and smaller, otherwise mark the
+   original as already optimized.
+
+Quality and resize controls live in a collapsed **Advanced settings**
+disclosure. **Reset to Smart** restores the measured defaults. Detailed
+states and acceptance criteria are in `docs/UX-AND-INTERACTION.md`.

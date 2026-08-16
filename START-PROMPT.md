@@ -104,4 +104,18 @@ At completion, summarize changed files, commands/results, compatibility and
 resource measurements, privacy/offline evidence, and every remaining gate. Do
 not create a Git commit unless I explicitly ask for one in that conversation.
 
+First-page efficiency contract to preserve in Phase 0 decisions:
+
+- Phase 1 will put the image drop/picker first on `/`; valid files will
+  begin Smart compression automatically without another start button.
+- Advanced quality/dimension controls will be collapsed by default and
+  setting changes will reprocess affected files in place.
+- Smart mode will preserve format/dimensions, orient pixels, strip metadata,
+  preserve alpha, and retain the original when no smaller valid output exists.
+- Phase 0 must benchmark and record the per-format encoder parameters,
+  concurrency, and resource ceilings that make Smart mode defensible.
+  Do not guess those numeric defaults and do not build the full Phase 1 UI.
+- Treat `docs/UX-AND-INTERACTION.md` as the normative later-interaction
+  contract and update it if measurement evidence requires a correction.
+
 ---

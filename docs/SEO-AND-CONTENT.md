@@ -35,3 +35,11 @@ Avoid duplicating portfolio case-study copy on the tool.
   telemetry, third-party script, remote codec, or upload client.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.
+
+## Tool-first content hierarchy
+
+The compressor—not an introductory hero—is the first substantial content on
+`/`. The H1, one-sentence privacy statement, and drop/picker belong in the
+first viewport. Instructions and FAQ follow the tool and may use accessible
+disclosures. No indexable page may advertise a numeric quality, size limit,
+or format capability before its release evidence exists.

@@ -47,3 +47,11 @@ the relevant control. Never use fear-based privacy copy.
 
 The exact, non-optional implementation is defined in
 [FOOTER-REQUIREMENT.md](FOOTER-REQUIREMENT.md).
+
+## Progressive disclosure and visual hierarchy
+
+The primary drop/picker occupies the visual emphasis of the first viewport.
+**Advanced settings** uses an accessible disclosure below the primary
+control, closed by default. Opening it must not navigate, replace results, or
+hide the main action. Results progressively replace unused drop-zone space;
+supporting content stays below. Do not use a full-screen marketing hero.

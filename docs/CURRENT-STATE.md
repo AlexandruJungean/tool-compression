@@ -39,3 +39,10 @@ synthetic fixtures, browser capability results, measured resource ceilings,
 object-URL lifecycle tests, network interception, offline processing, and a clean
 local build are recorded and separately approved. No workflow, CI, deploy,
 remote resource, commit, or push is authorized by the current prompt.
+
+## Interaction contract status
+
+The tool-first UX and progressive-disclosure rules are documented in
+`docs/UX-AND-INTERACTION.md`. Numeric Smart-mode parameters and public
+resource limits remain intentionally unset until Phase 0 browser measurements
+are recorded. No Phase 1 interface currently exists.

@@ -12,7 +12,7 @@
 | Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
 | Production URL | `https://compress.alexjungean.com` |
 | Default Netlify URL | `https://crushd-compress.netlify.app` |
-| Published deploy | `6a81e0f5151f1e1cc58cd1b6` (exact local `out/`, no Netlify rebuild) |
+| Published deploy | `6a81e72409294f0c102c8fab` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
 | Supabase / R2 | not provisioned |
 
@@ -22,8 +22,8 @@ No GitHub workflow, commit, or push was performed.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a81e0f5151f1e1cc58cd1b6--crushd-compress.netlify.app` |
-| Restore of that deploy ID | published 2026-08-16T16:11:03Z |
+| Draft smoke | pass — `https://6a81e72409294f0c102c8fab--crushd-compress.netlify.app` |
+| Restore of that deploy ID | published 2026-08-16T16:37:55Z |
 | `https://compress.alexjungean.com` smoke | pass |
 | `https://crushd-compress.netlify.app` smoke | pass |
 | HTTP → HTTPS | 301 to `https://compress.alexjungean.com/` |
@@ -34,6 +34,10 @@ No GitHub workflow, commit, or push was performed.
 | Search Console DNS TXT | present on `compress.alexjungean.com` |
 
 Smoke is HTTP-only: no script execution and no file upload.
+
+This deploy includes the critical cancel/timeout, Smart keep-original,
+Phase 0 harness gate, and object-URL cleanup fixes. The public route does
+not mount `window.__CRUSHD_PHASE0__` unless Playwright sets `__CRUSHD_E2E__`.
 
 ## Exact-artifact path used
 
@@ -84,9 +88,9 @@ npm run smoke
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 12 files, 36 tests pass |
+| `npm test` | 13 files, 40 tests pass |
 | `npm run build` | pass |
-| `npm run test:e2e` | 84 tests pass (Chromium, Firefox, mobile Chromium) |
+| `npm run test:e2e` | 87 tests pass (Chromium, Firefox, mobile Chromium) |
 | `npm run test:a11y` | 12 tests pass (same browsers) |
 | Draft / production smoke | pass |
 

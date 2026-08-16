@@ -83,6 +83,13 @@ if (llms.response.status !== 200 || !llms.body.includes("Crushd")) {
   fail("/llms.txt missing or incomplete");
 }
 
+for (const path of ["/favicon.ico", "/icon.png", "/og.png"]) {
+  const asset = await get(path);
+  if (asset.response.status !== 200) {
+    fail(`${path} returned ${asset.response.status}`);
+  }
+}
+
 if (process.exitCode) {
   process.exit(process.exitCode);
 }

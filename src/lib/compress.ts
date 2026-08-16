@@ -1,7 +1,7 @@
 import { toArrayBuffer } from "@/lib/bytes";
 import { PHASE1_CEILINGS } from "@/lib/ceilings";
 import { SMART_DEFAULTS, decideSmartKeep } from "@/lib/defaults";
-import { readJpegOrientation } from "@/lib/exif";
+import { readJpegOrientation, stripJpegExif } from "@/lib/exif";
 import { FORMATS, getRoute } from "@/lib/registry";
 import {
   fail,
@@ -83,12 +83,77 @@ function scaledSize(
   return { width: nextWidth, height: nextHeight };
 }
 
-async function decodeBitmap(bytes: Uint8Array, mime: string): Promise<ImageBitmap> {
-  const blob = new Blob([toArrayBuffer(bytes)], { type: mime });
+async function applyJpegOrientation(bitmap: ImageBitmap, orientation: number): Promise<ImageBitmap> {
+  if (orientation <= 1 || orientation > 8) {
+    return bitmap;
+  }
+
+  const swapped = orientation >= 5;
+  const width = swapped ? bitmap.height : bitmap.width;
+  const height = swapped ? bitmap.width : bitmap.height;
+  const canvas = createCanvas(width, height);
+  const context = canvas.getContext("2d") as
+    | OffscreenCanvasRenderingContext2D
+    | CanvasRenderingContext2D
+    | null;
+  if (!context) {
+    throw new Error("This browser cannot apply JPEG orientation.");
+  }
+
+  switch (orientation) {
+    case 2:
+      context.transform(-1, 0, 0, 1, bitmap.width, 0);
+      break;
+    case 3:
+      context.transform(-1, 0, 0, -1, bitmap.width, bitmap.height);
+      break;
+    case 4:
+      context.transform(1, 0, 0, -1, 0, bitmap.height);
+      break;
+    case 5:
+      context.transform(0, 1, 1, 0, 0, 0);
+      break;
+    case 6:
+      context.transform(0, 1, -1, 0, bitmap.height, 0);
+      break;
+    case 7:
+      context.transform(0, -1, -1, 0, bitmap.height, bitmap.width);
+      break;
+    case 8:
+      context.transform(0, -1, 1, 0, 0, bitmap.width);
+      break;
+    default:
+      break;
+  }
+
   try {
-    return await createImageBitmap(blob, { imageOrientation: "from-image" });
+    context.drawImage(bitmap, 0, 0);
+    return await createImageBitmap(canvas);
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function decodeOrientedBitmap(bytes: Uint8Array, mime: string): Promise<ImageBitmap> {
+  if (mime !== "image/jpeg") {
+    return createImageBitmap(new Blob([toArrayBuffer(bytes)], { type: mime }));
+  }
+
+  const orientation = readJpegOrientation(bytes);
+  const decodable = orientation === 1 ? bytes : stripJpegExif(bytes);
+  const blob = new Blob([toArrayBuffer(decodable)], { type: mime });
+
+  let stored: ImageBitmap;
+  try {
+    stored = await createImageBitmap(blob);
   } catch {
-    return createImageBitmap(blob);
+    throw new Error("This browser cannot apply JPEG orientation.");
+  }
+
+  try {
+    return await applyJpegOrientation(stored, orientation);
+  } catch {
+    throw new Error("This browser cannot apply JPEG orientation.");
   }
 }
 
@@ -130,7 +195,7 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
 
   let bitmap: ImageBitmap;
   try {
-    bitmap = await decodeBitmap(request.bytes, inspected.mime);
+    bitmap = await decodeOrientedBitmap(request.bytes, inspected.mime);
   } catch {
     return {
       ok: false,

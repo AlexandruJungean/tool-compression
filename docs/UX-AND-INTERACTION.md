@@ -55,8 +55,8 @@ Phase 1 adopted these Smart defaults:
 - PNG: re-encode with the browser encoder and keep the original when the
   candidate is not strictly smaller
 
-Release remains blocked until a separately authorized preview/production
-step and the remaining open gates in `docs/CURRENT-STATE.md`.
+Production is live on `https://compress.alexjungean.com`. Remaining open
+gates are listed in `docs/CURRENT-STATE.md`.
 
 ## Progressive controls
 

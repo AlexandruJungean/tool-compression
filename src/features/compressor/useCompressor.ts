@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toArrayBuffer } from "@/lib/bytes";
 import { probeAllRoutes } from "@/lib/capability";
 import { PHASE1_CEILINGS } from "@/lib/ceilings";
-import { compressImage } from "@/lib/compress";
+import { compressImage, decodeOrientedBitmap } from "@/lib/compress";
 import { SMART_DEFAULTS } from "@/lib/defaults";
 import { createLimiter } from "@/lib/limiter";
 import { canRetryItem, canUseMainThreadFallback } from "@/lib/errors";
@@ -100,9 +100,7 @@ function optionsFor(
 }
 
 async function decodeSize(bytes: Uint8Array, mime: string): Promise<{ width: number; height: number }> {
-  const bitmap = await createImageBitmap(new Blob([toArrayBuffer(bytes)], { type: mime }), {
-    imageOrientation: "from-image",
-  }).catch(() => createImageBitmap(new Blob([toArrayBuffer(bytes)], { type: mime })));
+  const bitmap = await decodeOrientedBitmap(bytes, mime);
   const size = { width: bitmap.width, height: bitmap.height };
   bitmap.close();
   return size;
@@ -452,35 +450,29 @@ export function useCompressor() {
     [compressOne, disposeAll, urls],
   );
 
-  const setJpegQuality = useCallback(
-    (jpegQuality: number) => {
-      setState((current) => ({ ...current, jpegQuality }));
-      stateRef.current = { ...stateRef.current, jpegQuality };
-      reprocess((item) => item.format === "jpeg");
-    },
-    [reprocess],
-  );
+  const setJpegQuality = useCallback((jpegQuality: number) => {
+    setState((current) => ({ ...current, jpegQuality }));
+    stateRef.current = { ...stateRef.current, jpegQuality };
+  }, []);
 
-  const setWebpQuality = useCallback(
-    (webpQuality: number) => {
-      setState((current) => ({ ...current, webpQuality }));
-      stateRef.current = { ...stateRef.current, webpQuality };
-      reprocess((item) => item.format === "webp");
-    },
-    [reprocess],
-  );
+  const setWebpQuality = useCallback((webpQuality: number) => {
+    setState((current) => ({ ...current, webpQuality }));
+    stateRef.current = { ...stateRef.current, webpQuality };
+  }, []);
+
+  const applyQuality = useCallback(() => {
+    reprocess((item) => item.format === "jpeg" || item.format === "webp");
+  }, [reprocess]);
 
   const setMaxWidth = useCallback((maxWidth: string) => {
     setState((current) => ({ ...current, maxWidth }));
     stateRef.current = { ...stateRef.current, maxWidth };
-    reprocess((item) => Boolean(item.format));
-  }, [reprocess]);
+  }, []);
 
   const setMaxHeight = useCallback((maxHeight: string) => {
     setState((current) => ({ ...current, maxHeight }));
     stateRef.current = { ...stateRef.current, maxHeight };
-    reprocess((item) => Boolean(item.format));
-  }, [reprocess]);
+  }, []);
 
   const applyDimensions = useCallback(() => {
     reprocess((item) => Boolean(item.format));
@@ -566,8 +558,11 @@ export function useCompressor() {
   }, [urls]);
 
   useEffect(() => {
-    void worker.start();
-    void probeAllRoutes().then((results) => {
+    void worker.start().then(async (ok) => {
+      const results = await probeAllRoutes(
+        undefined,
+        ok ? (input) => worker.compress(input) : undefined,
+      );
       const failed = results.filter((item) => !item.ok);
       setState((current) => ({
         ...current,
@@ -612,6 +607,7 @@ export function useCompressor() {
     addFiles,
     setJpegQuality,
     setWebpQuality,
+    applyQuality,
     setMaxWidth,
     setMaxHeight,
     applyDimensions,

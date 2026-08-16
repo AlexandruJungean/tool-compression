@@ -151,9 +151,52 @@ export function jpegLooksTruncated(bytes: Uint8Array): boolean {
   if (bytes.length < 4) {
     return true;
   }
-  const last = bytes[bytes.length - 1];
-  const prev = bytes[bytes.length - 2];
-  return !(prev === 0xff && last === 0xd9);
+
+  let offset = 2;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      return true;
+    }
+    while (offset < bytes.length && bytes[offset] === 0xff) {
+      offset += 1;
+    }
+    if (offset >= bytes.length) {
+      return true;
+    }
+    const marker = bytes[offset] ?? 0;
+    offset += 1;
+    if (marker === 0xd9) {
+      return false;
+    }
+    if (marker === 0xda) {
+      if (offset + 1 >= bytes.length) {
+        return true;
+      }
+      const sosLength = ((bytes[offset] ?? 0) << 8) | (bytes[offset + 1] ?? 0);
+      if (sosLength < 2 || offset + sosLength > bytes.length) {
+        return true;
+      }
+      offset += sosLength;
+      for (let index = offset; index + 1 < bytes.length; index += 1) {
+        if (bytes[index] === 0xff && bytes[index + 1] === 0xd9) {
+          return false;
+        }
+      }
+      return true;
+    }
+    if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0xd8) {
+      continue;
+    }
+    if (offset + 1 >= bytes.length) {
+      return true;
+    }
+    const length = ((bytes[offset] ?? 0) << 8) | (bytes[offset + 1] ?? 0);
+    if (length < 2 || offset + length > bytes.length) {
+      return true;
+    }
+    offset += length;
+  }
+  return true;
 }
 
 export function pngLooksTruncated(bytes: Uint8Array): boolean {

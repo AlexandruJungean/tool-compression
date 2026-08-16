@@ -30,6 +30,12 @@ export const metadata: Metadata = {
     template: `%s · ${PRODUCT_NAME}`,
   },
   description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+  },
   openGraph: {
     title: PRODUCT_NAME,
     description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
@@ -37,6 +43,20 @@ export const metadata: Metadata = {
     siteName: PRODUCT_NAME,
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Crushd — compress still JPEG, PNG, and WebP in this browser",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PRODUCT_NAME,
+    description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+    images: ["/og.png"],
   },
 };
 

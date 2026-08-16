@@ -57,9 +57,44 @@ test.describe("browser compression contract", () => {
     expect(await page.evaluate(() => window.__CRUSHD_PHASE0__!.objectUrlCount())).toBe(0);
   });
 
-  test("preserves PNG and WebP alpha and strips PNG text", async ({ page }) => {
-    const pngSource = pngWithText();
+  test("applies mirrored JPEG orientation 7 on a non-square image", async ({ page }) => {
+    const source = jpegWithOrientation(7, 32, 16);
+    const result = await compressInPage(page, {
+      routeId: "jpeg-to-jpeg",
+      bytes: source,
+      mime: "image/jpeg",
+      filename: "mirror.jpg",
+      quality: 0.92,
+    });
+    expect(result.ok, result.message).toBe(true);
+    expect(result.width).toBe(16);
+    expect(result.height).toBe(32);
+    expect(result.orientation).toBe(7);
+
+    const output = fromBase64(result.bytesBase64);
+    expect(outputHasSourceMetadata(output, "jpeg")).toBe(false);
+    const topRight = await readPixelInPage(page, output, "image/jpeg", 13, 2);
+    near(topRight.r, 0, 45);
+    near(topRight.g, 255, 45);
+    near(topRight.b, 0, 45);
+  });
+
+  test("strips PNG text by compressing the file that contains it", async ({ page }) => {
+    const pngSource = pngWithText("Comment", "phase0-png-text\n".repeat(80));
     expect(outputHasSourceMetadata(pngSource, "png")).toBe(true);
+    const pngOut = await compressInPage(page, {
+      routeId: "png-to-png",
+      bytes: pngSource,
+      mime: "image/png",
+      filename: "captioned.png",
+    });
+    expect(pngOut.ok, pngOut.message).toBe(true);
+    expect(pngOut.alreadyOptimized).toBeFalsy();
+    const pngBytes = fromBase64(pngOut.bytesBase64);
+    expect(outputHasSourceMetadata(pngBytes, "png")).toBe(false);
+  });
+
+  test("preserves PNG and WebP alpha and writes WebP without EXIF", async ({ page }) => {
     const pngOut = await compressInPage(page, {
       routeId: "png-to-png",
       bytes: alphaPng(),
@@ -68,7 +103,6 @@ test.describe("browser compression contract", () => {
     });
     expect(pngOut.ok, pngOut.message).toBe(true);
     const pngBytes = fromBase64(pngOut.bytesBase64);
-    expect(outputHasSourceMetadata(pngBytes, "png")).toBe(false);
     const leftPng = await readPixelInPage(page, pngBytes, "image/png", 2, 8);
     expect(leftPng.a).toBeLessThan(25);
 

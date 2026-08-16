@@ -40,3 +40,19 @@ test("indexable routes publish a sitemap and do not noindex", async ({ page, req
   expect(body).toContain("https://compress.alexjungean.com/privacy</loc>");
   expect(body).toContain("https://compress.alexjungean.com/terms</loc>");
 });
+
+test("brand assets are published without user data", async ({ request }) => {
+  const favicon = await request.get("/favicon.ico");
+  expect(favicon.ok()).toBe(true);
+  expect((await favicon.body())[0]).toBe(0x00);
+
+  const icon = await request.get("/icon.png");
+  expect(icon.ok()).toBe(true);
+  expect(icon.headers()["content-type"]).toMatch(/image\/png/);
+
+  const og = await request.get("/og.png");
+  expect(og.ok()).toBe(true);
+  const ogBytes = await og.body();
+  expect(ogBytes.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  expect(Buffer.from(ogBytes).includes(Buffer.from("secret-filename"))).toBe(false);
+});

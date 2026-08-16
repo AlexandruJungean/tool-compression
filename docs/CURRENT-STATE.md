@@ -39,6 +39,23 @@ This deploy includes the critical cancel/timeout, Smart keep-original,
 Phase 0 harness gate, and object-URL cleanup fixes. The public route does
 not mount `window.__CRUSHD_PHASE0__` unless Playwright sets `__CRUSHD_E2E__`.
 
+## Local unreleased work (not in the published deploy)
+
+Medium findings M1–M10 are implemented locally and are not yet the live
+artifact:
+
+- JPEG decode fails closed when EXIF orientation cannot be applied
+- Quality and dimension fields apply on blur, not every keystroke
+- JPEG truncation walks markers instead of trusting a trailing EOI
+- Capability probes run in the worker after `start()`
+- PNG text-strip, privacy body/header inspection, ZIP download, and
+  CompressorApp component tests
+- `public/favicon.ico`, `public/icon.png`, and `public/og.png`
+- Larger before/after previews
+- README, UX, and CI/CD docs catch-up
+
+Do not treat these as production evidence until a new exact-artifact deploy.
+
 ## Exact-artifact path used
 
 1. `npm run build` locally → `out/`
@@ -88,9 +105,9 @@ npm run smoke
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 13 files, 40 tests pass |
+| `npm test` | 15 files, 47 tests pass |
 | `npm run build` | pass |
-| `npm run test:e2e` | 87 tests pass (Chromium, Firefox, mobile Chromium) |
+| `npm run test:e2e` | 102 tests pass (Chromium, Firefox, mobile Chromium) |
 | `npm run test:a11y` | 12 tests pass (same browsers) |
 | Draft / production smoke | pass |
 

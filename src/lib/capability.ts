@@ -2,6 +2,13 @@ import { compressImage } from "@/lib/compress";
 import { FORMATS, ROUTES } from "@/lib/registry";
 import type { CompressResult, ImageFormat, ProbeResult, RouteId } from "@/types/compression";
 
+export type ProbeCompress = (input: {
+  routeId: RouteId;
+  bytes: Uint8Array;
+  mime?: string;
+  filename?: string;
+}) => Promise<CompressResult>;
+
 export type SyntheticSourceFactory = (format: ImageFormat) => Promise<Uint8Array>;
 
 async function canvasSource(format: ImageFormat): Promise<Uint8Array> {
@@ -36,8 +43,11 @@ async function canvasSource(format: ImageFormat): Promise<Uint8Array> {
 
 export async function probeRoute(
   routeId: RouteId,
-  makeSource: SyntheticSourceFactory = canvasSource,
+  makeSource?: SyntheticSourceFactory,
+  compress?: ProbeCompress,
 ): Promise<ProbeResult> {
+  const sourceFactory = makeSource ?? canvasSource;
+  const runCompress = compress ?? compressImage;
   const route = ROUTES.find((item) => item.id === routeId);
   if (!route) {
     return {
@@ -51,8 +61,8 @@ export async function probeRoute(
   const started = performance.now();
   let result: CompressResult;
   try {
-    const bytes = await makeSource(route.source);
-    result = await compressImage({
+    const bytes = await sourceFactory(route.source);
+    result = await runCompress({
       routeId,
       bytes,
       mime: FORMATS[route.source].canonicalMime,
@@ -86,11 +96,12 @@ export async function probeRoute(
 }
 
 export async function probeAllRoutes(
-  makeSource: SyntheticSourceFactory = canvasSource,
+  makeSource?: SyntheticSourceFactory,
+  compress?: ProbeCompress,
 ): Promise<ProbeResult[]> {
   const results: ProbeResult[] = [];
   for (const route of ROUTES) {
-    results.push(await probeRoute(route.id, makeSource));
+    results.push(await probeRoute(route.id, makeSource, compress));
   }
   return results;
 }

@@ -1,24 +1,27 @@
 # CI/CD Implementation Guide
 
-## Status: do not activate yet
+## Status: scaffold and tests exist; do not create workflows yet
 
-This runbook applies when the Crushd application implementation begins. Do not
-create the workflow files yet: the repository has no Next.js source scaffold,
-`package.json`, lockfile, test configuration, or automated tests. CI must not
-be enabled until those inputs exist and pass locally.
+The Next.js App Router scaffold, `package.json`, lockfile, Vitest, Playwright,
+and local lint/type/unit/e2e/a11y scripts already exist and pass against the
+exact `out/` artifact. Production is live via a manual exact-artifact Netlify
+upload.
 
-The anonymous MVP will process image bytes in the browser. Future CI/CD must
+Do not create `.github/workflows` until that step is explicitly authorized.
+Search Console verification is a separate Google UI step.
+
+The anonymous MVP processes image bytes in the browser. Future CI/CD must
 preserve that boundary; it must not introduce analytics, telemetry, third-party
 scripts, Supabase, object storage, upload credentials, remote codecs, or a
 server-side compression path.
 
 ## 1. Purpose and activation trigger
 
-The future pipeline will validate a Node 22, Next.js App Router, TypeScript
-application; create Netlify deploy previews for pull requests; and promote an
-approved tagged revision to `https://compress.alexjungean.com`.
+The future pipeline will validate the existing Node 22, Next.js App Router,
+TypeScript application; create Netlify deploy previews for pull requests; and
+promote an approved tagged revision to `https://compress.alexjungean.com`.
 
-Activate it only after the implementation pull request contains:
+The local quality baseline already contains:
 
 - the Next.js/TypeScript source scaffold and `package.json`;
 - `package-lock.json` generated with the selected Node 22/npm versions;
@@ -29,12 +32,14 @@ Activate it only after the implementation pull request contains:
   animation-rejection, capability, resource-limit, object-URL, offline, and
   browser-network privacy tests;
 - a production build that succeeds with
-  `npm ci --ignore-scripts && npm run build`; and
-- a reviewed Netlify/Next.js adapter configuration;
-- protected `main`, required approval controls, and a protected production
-  environment; and
-- a verified current Netlify API or UI mechanism that can promote the exact
-  tested immutable deploy/artifact without rebuilding it.
+  `npm ci --ignore-scripts && npm run build`;
+- a reviewed Netlify/Next.js static-export configuration; and
+- a verified Netlify API/CLI path that uploads `out/` without rebuilding and
+  restores an immutable deploy ID.
+
+Still required before activating workflows: an explicit authorization to add
+`.github/workflows`, plus protected `main`, required approval controls, and a
+protected GitHub `production` environment.
 
 ## 2. Prerequisites
 
@@ -218,19 +223,20 @@ approved release job only.
 
 ### Stage A — create the quality baseline
 
-- [ ] Scaffold Next.js App Router + TypeScript under Node 22.
-- [ ] Add and commit `package.json` and `package-lock.json`.
-- [ ] Add the six stable scripts listed above.
-- [ ] Configure Vitest and Playwright with deterministic local fixtures.
-- [ ] Add unit tests for validators, settings, result calculations, file names,
+- [x] Scaffold Next.js App Router + TypeScript under Node 22.
+- [x] Add `package.json` and `package-lock.json` locally. A Git commit of the
+      lockfile still requires separate authorization.
+- [x] Add the six stable scripts listed above.
+- [x] Configure Vitest and Playwright with deterministic local fixtures.
+- [x] Add unit tests for validators, settings, result calculations, file names,
       and ZIP assembly.
-- [ ] Add codec/metadata/orientation regression fixtures.
-- [ ] Add alpha, animation/AVIF/SVG rejection, malformed/truncated, capability,
+- [x] Add codec/metadata/orientation regression fixtures.
+- [x] Add alpha, animation/AVIF/SVG rejection, malformed/truncated, capability,
       measured-limit, and object URL lifecycle fixtures/tests.
-- [ ] Add browser network interception that fails on any processing request or
+- [x] Add browser network interception that fails on any processing request or
       third-party resource and an offline registry-path suite.
-- [ ] Add E2E and accessibility coverage for the complete anonymous workflow.
-- [ ] Run all scripts and one clean production build locally in WSL; run
+- [x] Add E2E and accessibility coverage for the complete anonymous workflow.
+- [x] Run all scripts and one clean production build locally in WSL; run
       artifact tests against that exact output without rebuilding.
 
 ### Stage B — add non-deploying automation
@@ -390,10 +396,9 @@ after material deployment changes.
 
 ## Final activation guard
 
-**Do not activate yet.** First create the Next.js/TypeScript source scaffold,
-`package.json`, `package-lock.json`, test configurations, and real lint,
-typecheck, unit, E2E, accessibility, build, and privacy-boundary tests. Until
-those exist and pass locally against one exact build artifact—and protected
-`main`, approval controls, synthetic fixtures, measured limits, browser gates,
-and a verified exact-deploy promotion mechanism exist—no workflow file, preview
-automation, or production deployment should be added.
+**Do not create workflow files yet.** The Next.js/TypeScript scaffold, local
+scripts, fixtures, and exact-artifact production path already exist. Add
+`.github/workflows` only after an explicit authorization. Protected `main`,
+required checks, and GitHub-driven preview/release automation remain future
+steps. Production deploys continue through the documented Netlify
+exact-artifact restore path.

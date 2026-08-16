@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectBytes, inspectRoute, verifyOutputSignature } from "@/lib/validation";
+import { inspectBytes, inspectRoute, jpegLooksTruncated, verifyOutputSignature } from "@/lib/validation";
 import {
   alphaPng,
   animatedWebpStub,
@@ -126,6 +126,29 @@ describe("input inspection", () => {
     expect(inspectBytes(jpegWithOrientation(6), { mime: "image/jpeg", filename: "o.jpg" })).toMatchObject({
       ok: true,
       format: "jpeg",
+    });
+  });
+
+  it("walks JPEG markers instead of trusting a trailing EOI", () => {
+    expect(jpegLooksTruncated(stillJpeg())).toBe(false);
+    expect(jpegLooksTruncated(jpegWithOrientation(6))).toBe(false);
+
+    const trailingEoi = Uint8Array.of(
+      0xff, 0xd8, 0xff, 0xe1, 0x00, 0x40, 0x00, 0x01, 0x02, 0x03, 0xff, 0xd9,
+    );
+    expect(trailingEoi.at(-2)).toBe(0xff);
+    expect(trailingEoi.at(-1)).toBe(0xd9);
+    expect(jpegLooksTruncated(trailingEoi)).toBe(true);
+    expect(inspectBytes(trailingEoi, { mime: "image/jpeg", filename: "cut.jpg" })).toMatchObject({
+      ok: false,
+      error: { code: "truncated-input" },
+    });
+  });
+
+  it("rejects image/jpg as a MIME mismatch", () => {
+    expect(inspectBytes(stillJpeg(), { mime: "image/jpg", filename: "a.jpg" })).toMatchObject({
+      ok: false,
+      error: { code: "mime-mismatch" },
     });
   });
 });

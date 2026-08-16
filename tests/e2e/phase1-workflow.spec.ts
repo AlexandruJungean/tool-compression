@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { stillJpeg, stillPng, svgStub } from "../fixtures/images";
 
@@ -47,6 +48,29 @@ test("changing max width regenerates the affected result", async ({ page }) => {
   await page.getByLabel("Maximum width").fill("8");
   await page.getByLabel("Maximum width").blur();
   await expect(page.getByText(/8×8/)).toBeVisible({ timeout: 15_000 });
+});
+
+test("Download all saves a ZIP with the visible output names", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#add-images").setInputFiles([
+    { name: "one.jpg", mimeType: "image/jpeg", buffer: Buffer.from(stillJpeg()) },
+    { name: "two.png", mimeType: "image/png", buffer: Buffer.from(stillPng()) },
+  ]);
+  await expect(page.getByRole("link", { name: "Download" })).toHaveCount(2, { timeout: 15_000 });
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download all" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("crushd-images.zip");
+
+  const path = await download.path();
+  expect(path).toBeTruthy();
+  const bytes = await readFile(path!);
+  expect(bytes[0]).toBe(0x50);
+  expect(bytes[1]).toBe(0x4b);
+  const latin1 = bytes.toString("latin1");
+  expect(latin1).toContain("one.jpg");
+  expect(latin1).toContain("two.png");
 });
 
 test("pasted text does not trigger a network fetch", async ({ page }) => {

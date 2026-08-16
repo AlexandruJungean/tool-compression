@@ -41,6 +41,54 @@ export function iterateJpegSegments(bytes: Uint8Array): JpegSegment[] {
   return segments;
 }
 
+export function stripJpegExif(bytes: Uint8Array): Uint8Array {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    return bytes;
+  }
+
+  const parts: Uint8Array[] = [bytes.subarray(0, 2)];
+  let offset = 2;
+  while (offset + 1 < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      parts.push(bytes.subarray(offset));
+      break;
+    }
+    const marker = bytes[offset + 1] ?? 0;
+    if (marker === 0xda || marker === 0xd9) {
+      parts.push(bytes.subarray(offset));
+      break;
+    }
+    if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0x00) {
+      parts.push(bytes.subarray(offset, offset + 2));
+      offset += 2;
+      continue;
+    }
+    if (offset + 3 >= bytes.length) {
+      parts.push(bytes.subarray(offset));
+      break;
+    }
+    const length = ((bytes[offset + 2] ?? 0) << 8) | (bytes[offset + 3] ?? 0);
+    const next = offset + 2 + length;
+    if (length < 2 || next > bytes.length) {
+      parts.push(bytes.subarray(offset));
+      break;
+    }
+    const isExif = marker === 0xe1 && ascii(bytes, offset + 4, 6) === "Exif\u0000\u0000";
+    if (!isExif) {
+      parts.push(bytes.subarray(offset, next));
+    }
+    offset = next;
+  }
+
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let dest = 0;
+  for (const part of parts) {
+    out.set(part, dest);
+    dest += part.length;
+  }
+  return out;
+}
+
 function readU16(bytes: Uint8Array, offset: number, littleEndian: boolean): number {
   return littleEndian
     ? (bytes[offset] ?? 0) | ((bytes[offset + 1] ?? 0) << 8)

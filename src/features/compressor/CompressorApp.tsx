@@ -126,6 +126,7 @@ export function CompressorApp() {
                   value={qualityToPercent(compressor.jpegQuality)}
                   aria-label="JPEG quality"
                   onChange={(event) => compressor.setJpegQuality(percentToQuality(Number(event.target.value)))}
+                  onBlur={() => compressor.applyQuality()}
                   className="min-h-11 rounded-md border border-white/10 bg-background px-3 py-2 text-text"
                 />
               </label>
@@ -141,6 +142,7 @@ export function CompressorApp() {
                   value={qualityToPercent(compressor.webpQuality)}
                   aria-label="WebP quality"
                   onChange={(event) => compressor.setWebpQuality(percentToQuality(Number(event.target.value)))}
+                  onBlur={() => compressor.applyQuality()}
                   className="min-h-11 rounded-md border border-white/10 bg-background px-3 py-2 text-text"
                 />
               </label>
@@ -204,23 +206,29 @@ export function CompressorApp() {
                 className="flex flex-wrap items-center gap-3 rounded-md bg-background-deep px-3 py-2 text-sm"
               >
                 {item.sourcePreviewUrl || item.previewUrl ? (
-                  <div className="flex gap-1">
+                  <div className="flex gap-2">
                     {item.sourcePreviewUrl ? (
-                      // Blob previews are local object URLs, not remote images.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.sourcePreviewUrl}
-                        alt={`Original ${item.filename}`}
-                        className="h-12 w-12 rounded-md object-cover"
-                      />
+                      <figure className="space-y-1">
+                        {/* Blob previews are local object URLs, not remote images. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.sourcePreviewUrl}
+                          alt={`Original ${item.filename}`}
+                          className="h-24 w-24 rounded-md object-cover"
+                        />
+                        <figcaption className="text-[11px] text-text-muted">Before</figcaption>
+                      </figure>
                     ) : null}
                     {item.previewUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.previewUrl}
-                        alt={`Compressed ${item.downloadName ?? item.filename}`}
-                        className="h-12 w-12 rounded-md object-cover"
-                      />
+                      <figure className="space-y-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.previewUrl}
+                          alt={`Compressed ${item.downloadName ?? item.filename}`}
+                          className="h-24 w-24 rounded-md object-cover"
+                        />
+                        <figcaption className="text-[11px] text-text-muted">After</figcaption>
+                      </figure>
                     ) : null}
                   </div>
                 ) : null}

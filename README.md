@@ -1,39 +1,39 @@
 # Crushd — Compression Tool
 
-A planned privacy-first image compressor whose free workflow will run entirely
-in the browser after its release gates pass.
+A privacy-first image compressor. The free workflow runs entirely in the
+browser after the page and bundled codecs load.
 
-**Planned URL:** <https://compress.alexjungean.com>
+**URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
 **GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
 **Status:** live and indexable at <https://compress.alexjungean.com>
 
 > Compress files locally. Keep them private.
 
-## Planned foundation
+## Foundation
 
-- Next.js App Router + TypeScript + Tailwind CSS will provide the application scaffold.
-- Netlify is the planned preview and production host after all release gates pass.
+- Next.js App Router + TypeScript + Tailwind CSS, exported as a static `out/` artifact.
+- Netlify hosts the exact local artifact. Git-triggered builds stay disconnected.
 - Dark visual system aligned with [alexjungean.com](https://alexjungean.com)
-- The anonymous tool workflow will require no database, authentication, object storage,
+- The anonymous tool workflow has no database, authentication, object storage,
   upload endpoint, analytics, or telemetry.
 
 ## Approved MVP contract
 
-- The only compression registry entries will be `JPEG → JPEG`, `PNG → PNG`,
-  and `WebP → WebP`; compression will never change a file's format.
+- The only compression registry entries are `JPEG → JPEG`, `PNG → PNG`,
+  and `WebP → WebP`; compression never changes a file's format.
 - Source and derived bytes, filenames, file-linked dimensions, previews, or
-  fingerprints will never leave the browser.
-- Tool routes will load no analytics, telemetry, third-party scripts, remote
-  codecs, or upload clients. All application assets and codecs will be bundled
+  fingerprints never leave the browser.
+- Tool routes load no analytics, telemetry, third-party scripts, remote
+  codecs, or upload clients. All application assets and codecs are bundled
   and served from the same origin.
-- Quality and optional dimensions will be adjustable while aspect ratio remains
-  locked by default.
-- Metadata will be stripped by default after orientation is applied to pixels.
-  PNG and WebP alpha will be preserved.
+- Quality and optional dimensions are adjustable while aspect ratio remains
+  locked by default. Values apply when the field is committed, not on every keystroke.
+- Metadata is stripped by default after orientation is applied to pixels.
+  PNG and WebP alpha is preserved.
 - Animated images, AVIF, SVG, malformed/truncated files, and every format outside
-  the registry will be rejected locally.
-- Successful results will be previewable and downloadable individually or in a
+  the registry are rejected locally.
+- Successful results are previewable and downloadable individually or in a
   client-created ZIP.
 
 Exact file signatures, browser gates, cleanup rules, fixtures, and Phase 0
@@ -45,7 +45,7 @@ measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
 The compressor is live and indexable on `https://compress.alexjungean.com`
 from the exact local `out/` artifact. `robots.txt` points to
 `/sitemap.xml`. Submitting that sitemap in Search Console is a Google UI
-step. CI or a Git commit still requires a separate explicit authorization.
+step. CI workflows or a Git commit still require a separate explicit authorization.
 
 ## Read before implementation
 

@@ -55,7 +55,7 @@ export function CompressorApp() {
   }, [addFiles]);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+    <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
       <header className="space-y-2">
         <LegalNav />
         <h1 className="font-display text-4xl font-semibold tracking-tight text-text">Crushd</h1>
@@ -79,7 +79,7 @@ export function CompressorApp() {
           }}
         >
           <span className="font-display text-xl font-medium text-text">Add images</span>
-          <span>
+          <span id="add-images-help">
             Drop, choose, or paste still JPEG, PNG, or WebP files. Valid images start Smart
             compression immediately. Pasted text and URLs are ignored.
           </span>
@@ -91,6 +91,8 @@ export function CompressorApp() {
             multiple
             accept={compressor.accept}
             disabled={compressor.allDisabled}
+            aria-label="Add images"
+            aria-describedby="add-images-help"
             onChange={(event) => {
               void compressor.addFiles(Array.from(event.target.files ?? []));
               event.target.value = "";
@@ -188,14 +190,14 @@ export function CompressorApp() {
           </p>
         ) : null}
 
-        <p className="text-sm text-text-secondary" aria-live="polite">
+        <p className="text-sm text-text-secondary" aria-live="polite" aria-busy={compressor.busy}>
           {compressor.items.length === 0
             ? "No images yet."
             : `${compressor.successCount} ready, ${compressor.errorCount} with errors${compressor.busy ? ", compressing…" : ""}`}
         </p>
 
         {compressor.items.length > 0 ? (
-          <ul className="space-y-2">
+          <ul className="space-y-2" aria-label="Compression results">
             {compressor.items.map((item) => (
               <li
                 key={item.id}
@@ -224,7 +226,10 @@ export function CompressorApp() {
                 ) : null}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-text">{item.downloadName ?? item.filename}</p>
-                  <p className={item.status === "error" ? "text-error" : "text-text-muted"}>
+                  <p
+                    className={item.status === "error" ? "text-error" : "text-text-muted"}
+                    role={item.status === "error" ? "alert" : undefined}
+                  >
                     {statusLabel(item)}
                   </p>
                 </div>
@@ -237,7 +242,7 @@ export function CompressorApp() {
                     Download
                   </a>
                 ) : null}
-                {item.status === "error" ? (
+                {compressor.canRetryItem(item) ? (
                   <button
                     type="button"
                     onClick={() => compressor.retryItem(item.id)}

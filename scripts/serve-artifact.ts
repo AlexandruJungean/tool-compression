@@ -1,6 +1,8 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { headersFor, parseNetlifyHeaders, resolveArtifactPath } from "../src/lib/artifact-files.ts";
+import { fallbackSecurityHeaders } from "../src/lib/security-headers.ts";
 
 const root = path.resolve(process.cwd(), process.env.ARTIFACT_DIR ?? "out");
 const port = Number(process.env.PORT ?? process.env.E2E_PORT ?? 3017);
@@ -28,37 +30,25 @@ if (!existsSync(root)) {
   process.exit(1);
 }
 
-function existingFile(candidate: string): string | null {
-  return existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
-}
-
-function resolveArtifactPath(urlPath: string): string | null {
-  const decoded = decodeURIComponent(urlPath.split("?")[0] ?? "/");
-  const relative = path.normalize(decoded).replace(/^[/\\]+/, "");
-  const resolved = path.resolve(root, relative);
-  const rootWithSep = root.endsWith(path.sep) ? root : `${root}${path.sep}`;
-  if (resolved !== root && !resolved.startsWith(rootWithSep)) {
-    return null;
-  }
-  return (
-    existingFile(resolved) ??
-    existingFile(`${resolved}.html`) ??
-    existingFile(path.join(resolved, "index.html"))
-  );
-}
+const headersFile = [path.join(root, "_headers"), path.join(process.cwd(), "public/_headers")].find(
+  (candidate) => existsSync(candidate),
+);
+const headerRules = headersFile ? parseNetlifyHeaders(readFileSync(headersFile, "utf8")) : [];
 
 const server = createServer((request, response) => {
   const urlPath = new URL(request.url ?? "/", `http://${host}`).pathname;
-  const found = resolveArtifactPath(urlPath);
-  const file = found ?? resolveArtifactPath("/404.html");
+  const found = resolveArtifactPath(urlPath, root);
+  const file = found ?? resolveArtifactPath("/404.html", root);
   if (!file) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Not found");
     return;
   }
-  response.writeHead(found ? 200 : 404, {
+  const headers = {
     "Content-Type": MIME.get(path.extname(file)) ?? "application/octet-stream",
-  });
+    ...(headerRules.length > 0 ? headersFor(urlPath, headerRules) : fallbackSecurityHeaders(urlPath)),
+  };
+  response.writeHead(found ? 200 : 404, headers);
   createReadStream(file).pipe(response);
 });
 

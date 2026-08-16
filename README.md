@@ -6,7 +6,7 @@ in the browser after its release gates pass.
 **Planned URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
 **GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
-**Status:** Phase 1 vertical MVP complete locally; Phase 2 is not authorized
+**Status:** Phase 2 local hardening complete; Netlify preview is not authorized
 
 > Compress files locally. Keep them private.
 
@@ -42,9 +42,9 @@ measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
 
 ## Current authorization gate
 
-Only Phase 0 scaffold, registry, synthetic-fixture, capability, privacy-proof,
-and resource-measurement work is authorized by `START-PROMPT.md`. Phase 1 MVP
-implementation must wait for recorded Phase 0 evidence and separate user approval.
+Phase 0, Phase 1, and local Phase 2 hardening are complete. Creating a Netlify
+site, deploying a preview, enabling CI, or changing DNS still requires a
+separate explicit authorization. Do not commit or push unless asked.
 
 ## Read before implementation
 

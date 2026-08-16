@@ -7,7 +7,7 @@
   --color-background-deep: #181818;
   --color-text: #f1f4f4;
   --color-text-secondary: #bfbfbf;
-  --color-text-muted: #8f8f8f;
+  --color-text-muted: #9a9a9a;
   --color-error: #d66f6f;
   --color-product-accent: #2563EB;
   --font-display: var(--font-clash), "Clash Display", ui-sans-serif, system-ui, sans-serif;
@@ -22,6 +22,15 @@ html {
 body {
   background: var(--color-background);
   color: var(--color-text);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

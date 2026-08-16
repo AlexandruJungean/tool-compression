@@ -1,6 +1,6 @@
 # UX and interaction contract
 
-**Status:** normative for Phase 1; Phase 0 defaults are adopted for the local MVP
+**Status:** normative; Phase 2 local keyboard/mobile and failure-path evidence is recorded
 
 ## Objective
 
@@ -55,8 +55,8 @@ Phase 1 adopted these Smart defaults:
 - PNG: re-encode with the browser encoder and keep the original when the
   candidate is not strictly smaller
 
-Release remains blocked until Phase 2 hardening and a separate production
-authorization.
+Release remains blocked until a separately authorized preview/production
+step and the remaining open gates in `docs/CURRENT-STATE.md`.
 
 ## Progressive controls
 
@@ -90,5 +90,5 @@ revokes URLs, releases buffers/workers, and restores Smart mode.
 
 Zero extra clicks after valid input; Advanced closed initially; no network during
 processing; no larger candidate replaces an original; settings regenerate
-deterministically; mobile/keyboard paths complete; supporting copy never precedes
-the tool.
+deterministically; 360×800 and keyboard paths complete; supporting copy never
+precedes the tool.

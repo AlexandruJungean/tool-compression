@@ -1,7 +1,7 @@
 # Deployment
 
-**Status:** future runbook only. There is no application, package manifest,
-lockfile, build artifact, Netlify site, workflow, or deployment to run today.
+**Status:** future runbook only. The local static artifact and `_headers` file
+exist. There is no Netlify site, workflow, or deployment to run today.
 
 ## Environments
 

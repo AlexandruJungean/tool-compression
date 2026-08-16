@@ -7,6 +7,7 @@ import { PHASE1_CEILINGS } from "@/lib/ceilings";
 import { compressImage } from "@/lib/compress";
 import { SMART_DEFAULTS } from "@/lib/defaults";
 import { createLimiter } from "@/lib/limiter";
+import { canRetryItem } from "@/lib/errors";
 import { acceptAttribute, outputFilename, uniqueOutputNames, zipFilename } from "@/lib/names";
 import { ObjectUrlRegistry } from "@/lib/object-urls";
 import { FORMATS, routeFor } from "@/lib/registry";
@@ -411,7 +412,7 @@ export function useCompressor() {
   const retryItem = useCallback(
     (id: string) => {
       const item = stateRef.current.items.find((entry) => entry.id === id);
-      if (!item?.format) {
+      if (!item || !canRetryItem(item)) {
         return;
       }
       void compressOne(item, stateRef.current, generation.current);
@@ -511,6 +512,7 @@ export function useCompressor() {
     resetToSmart,
     removeItem,
     retryItem,
+    canRetryItem,
     reset,
     downloadZip,
   };

@@ -1,6 +1,6 @@
 # Roadmap
 
-## Now — Phase 1 complete, waiting for review
+## Now — Phase 2 local hardening complete, waiting for review
 
 - [x] Phase 0 scaffold, registry, fixtures, measurements, and privacy proofs
 - [x] Approve Phase 0 Smart defaults and measured ceilings for Phase 1
@@ -10,13 +10,12 @@
 - [x] Preview results and download individual files or a client-created ZIP
 - [x] Enforce measured ceilings, runtime capability gates, and cleanup
 - [x] Prove above-fold access, zero-extra-click processing, and mixed-batch errors
+- [x] Accessibility scan, keyboard/mobile review, security headers, and failure-path polish
 
-## Next — Phase 2, blocked pending approval
+## Next — preview and release, blocked pending approval
 
-- [ ] Complete remaining MVP hardening: accessibility scan, keyboard/mobile review,
-      security headers, and failure-path polish
-- [ ] Do not mark Phase 2 complete without those evidence records
-- [ ] Netlify preview remains a later, separately authorized step
+- [ ] Do not mark a Netlify preview complete without a separately authorized deploy
+- [ ] Production services, DNS, and indexing remain later gated steps
 
 ## Phase 1 — done locally
 
@@ -49,4 +48,4 @@ and explicit approval establish a new release scope.
 - [x] Benchmark per-format Smart defaults, concurrency, and resource ceilings.
 - [x] Adopt those numeric defaults for Phase 1.
 - [x] Prove above-fold access, zero-extra-click processing, and mixed-batch recovery.
-- [ ] Full keyboard and mobile acceptance review before Phase 2/release.
+- [x] Keyboard and 360×800 acceptance review for the primary workflow.

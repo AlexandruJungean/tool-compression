@@ -2,7 +2,7 @@
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
-**Status:** Phase 1 vertical MVP complete locally; Phase 2 not authorized
+**Status:** Phase 2 local hardening complete; Netlify preview not authorized
 **Last updated:** 2026-08-16
 
 ## 1. Product decision
@@ -87,7 +87,7 @@ Phase 0 is complete:
 
 ### Phase 1 — vertical MVP
 
-Phase 1 is complete locally. Phase 2 is not authorized.
+Phase 1 is complete locally.
 
 1. After approval, implement one complete same-format happy path from input to result.
 2. Add validation, errors, cancellation/retry where relevant, and loading states.
@@ -96,9 +96,12 @@ Phase 1 is complete locally. Phase 2 is not authorized.
 
 ### Phase 2 — hardening
 
+Phase 2 local hardening is complete. A Netlify preview was not deployed.
+
 1. Complete the approved MVP scope.
 2. Run accessibility, responsive, security, and failure-path tests.
-3. Deploy a Netlify preview and verify headers/metadata.
+3. Deploy a Netlify preview and verify headers/metadata — still a separately
+   authorized step. Local artifact headers and `noindex` metadata are verified.
 4. Update docs with evidence; do not mark unimplemented features complete.
 
 ### Phase 3 — production release

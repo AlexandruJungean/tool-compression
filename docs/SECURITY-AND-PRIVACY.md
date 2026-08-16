@@ -41,6 +41,12 @@ headers must restrict scripts, workers, images, fonts, and connections to the
 minimum same-origin/blob requirements proven by the implementation. A future
 feature may not weaken this route without a separate threat model and explicit approval.
 
+The local static artifact now ships those headers via `public/_headers` and the
+artifact server. The CSP allows `'self'` plus `blob:`/`data:` for workers and
+previews, and `connect-src 'self'`. `netlify.toml` is still a comment-only
+scaffold; a remote preview must not be treated as verified until it is
+separately authorized and checked.
+
 ## Required adversarial evidence
 
 - Synthetic malformed, length-conflicting, and truncated containers fail before

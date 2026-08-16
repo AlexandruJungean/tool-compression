@@ -13,7 +13,7 @@ at [alexjungean.com](https://alexjungean.com) is the source for the shared shell
 | `--background-deep` | `#181818` | hero/footer |
 | `--text` | `#f1f4f4` | primary text |
 | `--text-secondary` | `#bfbfbf` | supporting copy |
-| `--text-muted` | `#8f8f8f` | metadata/hints |
+| `--text-muted` | `#9a9a9a` | metadata/hints (AA on the lifted tool surface) |
 | `--error` | `#d66f6f` | validation/destructive state |
 | `--product-accent` | `#2563EB` | restrained product-specific state |
 

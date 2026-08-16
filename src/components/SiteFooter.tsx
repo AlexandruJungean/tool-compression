@@ -7,7 +7,7 @@ export function SiteFooter() {
           href="https://alexjungean.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="transition-colors hover:text-text"
+          className="rounded-sm underline-offset-2 transition-colors hover:text-text hover:underline"
         >
           Alexandru Jungean
         </a>

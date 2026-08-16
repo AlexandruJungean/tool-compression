@@ -2,7 +2,7 @@
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
-**Status:** approved planning scaffold; implementation not started
+**Status:** Phase 0 local harness complete; Phase 1 not authorized
 **Last updated:** 2026-08-16
 
 ## 1. Product decision

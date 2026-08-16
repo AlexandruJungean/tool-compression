@@ -1,6 +1,6 @@
 # UX and interaction contract
 
-**Status:** normative for Phase 1; Phase 0 must calibrate defaults
+**Status:** normative for Phase 1; Phase 0 proposed defaults are recorded below and are not approved
 
 ## Objective
 
@@ -44,9 +44,18 @@ Smart mode is selected initially:
 - otherwise preserve the original and report **Already optimized**;
 - never upscale and never fall back to another format or server.
 
-Phase 0 compares candidate encoder settings on representative synthetic fixtures
-and records size, visual metric(s), browser support, duration, and peak memory.
-Release is blocked until one conservative default per format is approved.
+Phase 0 compared candidate encoder settings on representative synthetic fixtures
+and recorded size, mean channel error, browser support, duration, and heap
+readings. Evidence is in `docs/CURRENT-STATE.md`.
+
+Proposed, not approved, Smart defaults from that evidence:
+
+- JPEG quality `0.8`
+- WebP quality `0.85`
+- PNG: re-encode with the browser encoder and keep the original when the
+  candidate is not strictly smaller
+
+Release remains blocked until those defaults, or a corrected set, are approved.
 
 ## Progressive controls
 

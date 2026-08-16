@@ -1,6 +1,6 @@
 import { toArrayBuffer } from "@/lib/bytes";
-import { UNMEASURED_CEILINGS } from "@/lib/ceilings";
-import { PROBE_ENCODER, chooseSmartOutput } from "@/lib/defaults";
+import { PHASE1_CEILINGS } from "@/lib/ceilings";
+import { SMART_DEFAULTS, chooseSmartOutput } from "@/lib/defaults";
 import { readJpegOrientation } from "@/lib/exif";
 import { FORMATS, getRoute } from "@/lib/registry";
 import {
@@ -99,7 +99,7 @@ export function qualityFor(format: ImageFormat, override?: number): number | und
   if (override !== undefined) {
     return override;
   }
-  return format === "jpeg" ? PROBE_ENCODER.jpegQuality : PROBE_ENCODER.webpQuality;
+  return format === "jpeg" ? SMART_DEFAULTS.jpegQuality : SMART_DEFAULTS.webpQuality;
 }
 
 export async function compressImage(request: CompressRequest): Promise<CompressResult> {
@@ -109,7 +109,7 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
     return { ok: false, error: routeError };
   }
 
-  const ceilings = request.ceilings ?? UNMEASURED_CEILINGS;
+  const ceilings = request.ceilings ?? PHASE1_CEILINGS;
   const inspected = inspectBytes(
     request.bytes,
     { mime: request.mime, filename: request.filename },
@@ -228,6 +228,29 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
       ? blob
       : new Blob([toArrayBuffer(outputBytes)], { type: targetSpec.canonicalMime });
 
+  const resized = outputSize.width !== sourceWidth || outputSize.height !== sourceHeight;
+  const notSmaller = chooseSmartOutput(request.bytes.byteLength, outputBytes.byteLength) === "original";
+  const keepOriginal = Boolean(request.options?.keepOriginalIfNotSmaller) && !resized && notSmaller;
+
+  if (keepOriginal) {
+    const originalBlob = new Blob([toArrayBuffer(request.bytes)], { type: inspected.mime });
+    return {
+      ok: true,
+      routeId: route.id,
+      blob: originalBlob,
+      bytes: request.bytes,
+      mime: inspected.mime,
+      extension: targetSpec.outputExtension,
+      width: sourceWidth,
+      height: sourceHeight,
+      sourceWidth,
+      sourceHeight,
+      orientation: route.source === "jpeg" ? readJpegOrientation(request.bytes) : 1,
+      inputByteLength: request.bytes.byteLength,
+      alreadyOptimized: true,
+    };
+  }
+
   return {
     ok: true,
     routeId: route.id,
@@ -241,6 +264,6 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
     sourceHeight,
     orientation: route.source === "jpeg" ? readJpegOrientation(request.bytes) : 1,
     inputByteLength: request.bytes.byteLength,
-    alreadyOptimized: chooseSmartOutput(request.bytes.byteLength, outputBytes.byteLength) === "original",
+    alreadyOptimized: notSmaller,
   };
 }

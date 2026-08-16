@@ -53,6 +53,7 @@ export type CompressOptions = {
   quality?: number;
   maxWidth?: number;
   maxHeight?: number;
+  keepOriginalIfNotSmaller?: boolean;
 };
 
 export type CompressSuccess = {

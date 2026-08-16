@@ -19,9 +19,10 @@ export const UNMEASURED_CEILINGS: ResourceCeilings = {
  * canvas sources were ≤ 88,730 bytes and no byte-exhaustion failure was
  * observed, so photographic per-file and batch byte ceilings stay open.
  * Chromium reported a flat 10.6 MB JS heap, which is not a usable peak-memory
- * signal. These values are proposed, not approved for Phase 1 enforcement.
+ * signal. Phase 1 enforces the measured pixel, edge, concurrency, and timeout
+ * values. Photographic byte and peak-memory ceilings remain open.
  */
-export const PROPOSED_CEILINGS: ResourceCeilings = {
+export const PHASE1_CEILINGS: ResourceCeilings = {
   maxFileBytes: Number.POSITIVE_INFINITY,
   maxDecodedPixels: 4_194_304,
   maxLongestEdge: 2048,
@@ -31,3 +32,6 @@ export const PROPOSED_CEILINGS: ResourceCeilings = {
   processingTimeoutMs: 8_000,
   maxPeakMemoryBytes: Number.POSITIVE_INFINITY,
 };
+
+/** @deprecated Use PHASE1_CEILINGS. */
+export const PROPOSED_CEILINGS = PHASE1_CEILINGS;

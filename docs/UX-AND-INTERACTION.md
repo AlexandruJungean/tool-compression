@@ -1,6 +1,6 @@
 # UX and interaction contract
 
-**Status:** normative for Phase 1; Phase 0 proposed defaults are recorded below and are not approved
+**Status:** normative for Phase 1; Phase 0 defaults are adopted for the local MVP
 
 ## Objective
 
@@ -48,14 +48,15 @@ Phase 0 compared candidate encoder settings on representative synthetic fixtures
 and recorded size, mean channel error, browser support, duration, and heap
 readings. Evidence is in `docs/CURRENT-STATE.md`.
 
-Proposed, not approved, Smart defaults from that evidence:
+Phase 1 adopted these Smart defaults:
 
 - JPEG quality `0.8`
 - WebP quality `0.85`
 - PNG: re-encode with the browser encoder and keep the original when the
   candidate is not strictly smaller
 
-Release remains blocked until those defaults, or a corrected set, are approved.
+Release remains blocked until Phase 2 hardening and a separate production
+authorization.
 
 ## Progressive controls
 

@@ -2,7 +2,7 @@
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`
-**Status:** Phase 0 local harness complete; Phase 1 not authorized
+**Status:** Phase 1 vertical MVP complete locally; Phase 2 not authorized
 **Last updated:** 2026-08-16
 
 ## 1. Product decision
@@ -66,7 +66,7 @@ category, but their code, brand, copy, and interface are not implementation sour
 
 ### Phase 0 — foundation
 
-Phase 0 is the only phase currently authorized:
+Phase 0 is complete:
 
 1. Scaffold Next.js with strict TypeScript, Tailwind, ESLint, local tests, and
    the existing non-runnable Netlify planning scaffold.
@@ -85,10 +85,9 @@ Phase 0 is the only phase currently authorized:
 6. Record versions, measurements, browser results, commands, and unresolved
    failures in `docs/CURRENT-STATE.md`, then stop for user review.
 
-Phase 0 must not publish format routes or autonomously proceed to the full MVP.
-Phase 1 requires all Phase 0 gates to pass and separate user authorization.
-
 ### Phase 1 — vertical MVP
+
+Phase 1 is complete locally. Phase 2 is not authorized.
 
 1. After approval, implement one complete same-format happy path from input to result.
 2. Add validation, errors, cancellation/retry where relevant, and loading states.

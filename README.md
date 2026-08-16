@@ -6,7 +6,7 @@ in the browser after its release gates pass.
 **Planned URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
 **GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
-**Status:** Phase 0 local harness complete; Phase 1 is not authorized
+**Status:** Phase 1 vertical MVP complete locally; Phase 2 is not authorized
 
 > Compress files locally. Keep them private.
 

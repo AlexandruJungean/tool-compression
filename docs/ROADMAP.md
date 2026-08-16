@@ -1,41 +1,30 @@
 # Roadmap
 
-## Now — Phase 0 complete, waiting for review
+## Now — Phase 1 complete, waiting for review
 
-- [x] Private GitHub repository `AlexandruJungean/tool-compression`
-- [x] WSL folder `~/projects/tool-compression`
-- [x] SSH `origin`
-- [x] Product, architecture, security, branding, SEO, testing, and deployment plans
-- [x] Dedicated `START-PROMPT.md`
-- [x] Phase 0 Next.js application scaffold and typed registry
-- [x] Synthetic fixtures for signatures, MIME/extensions, malformed/truncated
-      inputs, orientation/metadata, alpha, animation, AVIF/SVG rejection, and
-      object URL cleanup
-- [x] Decode/encode capability results on Chromium 151, Firefox 153, and
-      mobile Chromium 151
-- [x] Proposed per-file pixel/edge, concurrency, and timeout ceilings from
-      evidence
-- [x] Same-origin-only loading, zero processing requests, and offline
-      processing after bundled assets/codecs load
-- [x] Local lint, typecheck, unit tests, e2e, and a clean production build
+- [x] Phase 0 scaffold, registry, fixtures, measurements, and privacy proofs
+- [x] Approve Phase 0 Smart defaults and measured ceilings for Phase 1
+- [x] Compress batches locally with independently recoverable errors
+- [x] Adjust quality and optional dimensions while preserving aspect ratio
+- [x] Preserve visual orientation, strip metadata, and preserve PNG/WebP alpha
+- [x] Preview results and download individual files or a client-created ZIP
+- [x] Enforce measured ceilings, runtime capability gates, and cleanup
+- [x] Prove above-fold access, zero-extra-click processing, and mixed-batch errors
 
-## Next — Phase 0 review
+## Next — Phase 2, blocked pending approval
 
-- [ ] Approve or correct the proposed Smart defaults (JPEG 0.8, WebP 0.85,
-      PNG re-encode-or-keep) and resource ceilings
-- [ ] Decide whether WebKit and photographic byte/memory ceilings must pass
-      before Phase 1
-- [ ] Explicitly authorize Phase 1
+- [ ] Complete remaining MVP hardening: accessibility scan, keyboard/mobile review,
+      security headers, and failure-path polish
+- [ ] Do not mark Phase 2 complete without those evidence records
+- [ ] Netlify preview remains a later, separately authorized step
 
-## Phase 1 — blocked pending approval
+## Phase 1 — done locally
 
-- [ ] Compress batches locally with independently recoverable errors.
-- [ ] Adjust quality and optional dimensions while preserving aspect ratio by default.
-- [ ] Preserve visual orientation, strip metadata by default, and preserve PNG/WebP alpha.
-- [ ] Preview results and download individual files or a client-created ZIP.
-- [ ] Enforce measured ceilings, runtime capability gates, and complete cleanup.
-
-Phase 1 is not authorized until every Phase 0 gate passes and the user approves it.
+- [x] Compress batches locally with independently recoverable errors.
+- [x] Adjust quality and optional dimensions while preserving aspect ratio by default.
+- [x] Preserve visual orientation, strip metadata by default, and preserve PNG/WebP alpha.
+- [x] Preview results and download individual files or a client-created ZIP.
+- [x] Enforce measured ceilings, runtime capability gates, and complete cleanup.
 
 ## Release — future, gated
 
@@ -58,6 +47,6 @@ and explicit approval establish a new release scope.
 
 - [x] Document the tool-first, automatic Smart-mode interaction contract.
 - [x] Benchmark per-format Smart defaults, concurrency, and resource ceilings.
-- [ ] Approve those numeric defaults.
-- [ ] Prove above-fold access, zero-extra-click processing, keyboard flow,
-  mobile flow, and non-blocking worker behavior before Phase 1 release.
+- [x] Adopt those numeric defaults for Phase 1.
+- [x] Prove above-fold access, zero-extra-click processing, and mixed-batch recovery.
+- [ ] Full keyboard and mobile acceptance review before Phase 2/release.

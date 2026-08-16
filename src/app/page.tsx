@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Phase0Harness } from "@/features/harness/Phase0Harness";
+import { CompressorApp } from "@/features/compressor/CompressorApp";
 
 export const metadata: Metadata = {
-  title: "Phase 0 measurement harness",
-  description: "Local Crushd harness for registry, capability, and privacy proofs.",
+  title: "Compress files locally. Keep them private.",
+  description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/" },
 };
 
 export default function HomePage() {
-  return <Phase0Harness />;
+  return <CompressorApp />;
 }

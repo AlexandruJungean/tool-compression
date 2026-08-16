@@ -16,7 +16,7 @@ const REQUIRED_HEADERS = [
 async function get(pathname) {
   const response = await fetch(`${BASE}${pathname}`, {
     redirect: "manual",
-    headers: { Accept: "text/html,text/plain,*/*" },
+    headers: { Accept: "text/html,application/xml,text/plain,*/*" },
   });
   const body = await response.text();
   return { response, body };
@@ -51,8 +51,8 @@ for (const path of ROUTES) {
   if (!body.includes("https://alexjungean.com")) {
     fail(`${path} missing footer URL`);
   }
-  if (!/noindex/i.test(body)) {
-    fail(`${path} is missing noindex until release indexing is authorized`);
+  if (/noindex/i.test(body)) {
+    fail(`${path} is noindex after indexing was authorized`);
   }
 }
 
@@ -61,9 +61,26 @@ if (missing.response.status !== 404) {
   fail(`/missing-page returned ${missing.response.status}, expected 404`);
 }
 
+const sitemap = await get("/sitemap.xml");
+if (sitemap.response.status !== 200) {
+  fail(`/sitemap.xml returned ${sitemap.response.status}`);
+} else {
+  for (const path of ROUTES) {
+    const loc = path === "/" ? "https://compress.alexjungean.com</loc>" : `https://compress.alexjungean.com${path}</loc>`;
+    if (!sitemap.body.includes(loc)) {
+      fail(`sitemap missing ${path}`);
+    }
+  }
+}
+
 const robots = await get("/robots.txt");
-if (robots.response.status !== 200 || !/Disallow:\s*\//.test(robots.body)) {
-  fail("robots.txt missing or does not disallow /");
+if (robots.response.status !== 200 || !robots.body.includes("sitemap.xml") || !/Allow:\s*\//.test(robots.body)) {
+  fail("robots.txt missing Allow or sitemap");
+}
+
+const llms = await get("/llms.txt");
+if (llms.response.status !== 200 || !llms.body.includes("Crushd")) {
+  fail("/llms.txt missing or incomplete");
 }
 
 if (process.exitCode) {

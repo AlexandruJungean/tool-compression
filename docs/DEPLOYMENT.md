@@ -8,7 +8,7 @@ commit was created for this release.
 | Environment | URL |
 |---|---|
 | Local artifact | `http://127.0.0.1:3017` after `npm run build && npm start` |
-| Preview | `https://6a81de935cf1576327159643--crushd-compress.netlify.app` |
+| Preview | `https://6a81e0f5151f1e1cc58cd1b6--crushd-compress.netlify.app` |
 | Production | `https://compress.alexjungean.com` |
 
 ## Exact artifact
@@ -58,7 +58,7 @@ E2E_PORT=3017 CI=1 npm run test:e2e
 Dedicated site `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`),
 no Git repo, no build command.
 
-First production deploy ID: `6a81de935cf1576327159643`.
+Current production deploy ID: `6a81e0f5151f1e1cc58cd1b6`.
 
 Do not provision Supabase, object storage, analytics, or upload credentials.
 

@@ -6,7 +6,7 @@ in the browser after its release gates pass.
 **Planned URL:** <https://compress.alexjungean.com>
 **Local WSL path:** `~/projects/tool-compression`
 **GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
-**Status:** live at <https://compress.alexjungean.com>; pages remain `noindex`
+**Status:** live and indexable at <https://compress.alexjungean.com>
 
 > Compress files locally. Keep them private.
 
@@ -42,9 +42,10 @@ measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
 
 ## Current authorization gate
 
-The compressor is live on `https://compress.alexjungean.com` from the exact
-local `out/` artifact. Pages stay `noindex`. Enabling Search Console, CI, or a
-Git commit still requires a separate explicit authorization.
+The compressor is live and indexable on `https://compress.alexjungean.com`
+from the exact local `out/` artifact. `robots.txt` points to
+`/sitemap.xml`. Submitting that sitemap in Search Console is a Google UI
+step. CI or a Git commit still requires a separate explicit authorization.
 
 ## Read before implementation
 

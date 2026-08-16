@@ -22,13 +22,21 @@ test("artifact responses carry security headers and a same-origin CSP", async ({
   expect(response.headers()["permissions-policy"]).toContain("camera=()");
 });
 
-test("pages stay noindex until a release is authorized", async ({ page, request }) => {
+test("indexable routes publish a sitemap and do not noindex", async ({ page, request }) => {
   for (const path of ["/", "/privacy", "/terms"]) {
     await page.goto(path);
-    const robots = await page.locator('meta[name="robots"]').getAttribute("content");
-    expect(robots, path).toMatch(/noindex/i);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    expect(await page.content(), path).not.toMatch(/noindex/i);
   }
   const robotsTxt = await request.get("/robots.txt");
   expect(robotsTxt.ok()).toBe(true);
-  expect(await robotsTxt.text()).toMatch(/Disallow:\s*\//);
+  expect(await robotsTxt.text()).toMatch(/Allow:\s*\//);
+  expect(await robotsTxt.text()).toContain("sitemap.xml");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const body = await sitemap.text();
+  expect(body).toContain("https://compress.alexjungean.com</loc>");
+  expect(body).toContain("https://compress.alexjungean.com/privacy</loc>");
+  expect(body).toContain("https://compress.alexjungean.com/terms</loc>");
 });

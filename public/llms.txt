@@ -1,0 +1,12 @@
+# Crushd
+
+Crushd compresses still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
+
+Published routes:
+
+- /
+- /privacy
+- /terms
+
+The only compression registry is JPEG → JPEG, PNG → PNG, and WebP → WebP.
+AVIF, SVG, animation, and format conversion are not offered.

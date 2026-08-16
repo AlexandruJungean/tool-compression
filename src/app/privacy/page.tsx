@@ -4,7 +4,6 @@ import { LegalNav } from "@/components/LegalNav";
 export const metadata: Metadata = {
   title: "Privacy",
   description: "How Crushd processes images in the browser.",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/privacy" },
 };
 

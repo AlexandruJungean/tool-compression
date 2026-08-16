@@ -10,6 +10,10 @@ Avoid duplicating portfolio case-study copy on the tool.
 
 ## Indexing plan
 
+Production is indexable. `robots.txt` allows `/` and lists
+`https://compress.alexjungean.com/sitemap.xml`. The sitemap contains `/`,
+`/privacy`, and `/terms` only.
+
 - `/` targets image compression intent without claiming unsupported file types.
 - Any future format-specific page may describe only the implemented
   `JPEG → JPEG`, `PNG → PNG`, or `WebP → WebP` registry row after its browser,

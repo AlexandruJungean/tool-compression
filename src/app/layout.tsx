@@ -30,7 +30,14 @@ export const metadata: Metadata = {
     template: `%s · ${PRODUCT_NAME}`,
   },
   description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
-  robots: { index: false, follow: false },
+  openGraph: {
+    title: PRODUCT_NAME,
+    description: "Compress still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+    url: SITE_URL,
+    siteName: PRODUCT_NAME,
+    type: "website",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

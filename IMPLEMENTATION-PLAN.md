@@ -106,8 +106,8 @@ Phase 2 local hardening is complete. A Netlify preview was not deployed.
 
 ### Phase 3 — production release
 
-Phase 3 production is live on `https://compress.alexjungean.com`. Search Console
-and indexing were not authorized.
+Phase 3 production is live and indexable on `https://compress.alexjungean.com`.
+Search Console still needs a Verify + sitemap submit in the Google UI.
 
 1. Provision/attach production services only with explicit user authorization.
 2. Configure `https://compress.alexjungean.com`, DNS, approved public

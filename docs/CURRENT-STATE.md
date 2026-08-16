@@ -1,8 +1,8 @@
 # Current state
 
 **Date:** 2026-08-16
-**Stage:** Phase 3 production is live on the compress subdomain
-**Next action:** Search Console for the production host if indexing is authorized; WebKit and photographic ceilings remain open
+**Stage:** Production is indexable on the compress subdomain
+**Next action:** verify the Search Console property and submit `sitemap.xml` in the Google UI; WebKit and photographic ceilings remain open
 
 | Item | Status |
 |---|---|
@@ -12,7 +12,7 @@
 | Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
 | Production URL | `https://compress.alexjungean.com` |
 | Default Netlify URL | `https://crushd-compress.netlify.app` |
-| Published deploy | `6a81de935cf1576327159643` (exact local `out/`, no Netlify rebuild) |
+| Published deploy | `6a81e0f5151f1e1cc58cd1b6` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
 | Supabase / R2 | not provisioned |
 
@@ -22,14 +22,16 @@ No GitHub workflow, commit, or push was performed.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a81de935cf1576327159643--crushd-compress.netlify.app` |
-| Restore of that deploy ID | published 2026-08-16T16:00:45Z |
+| Draft smoke | pass — `https://6a81e0f5151f1e1cc58cd1b6--crushd-compress.netlify.app` |
+| Restore of that deploy ID | published 2026-08-16T16:11:03Z |
 | `https://compress.alexjungean.com` smoke | pass |
 | `https://crushd-compress.netlify.app` smoke | pass |
 | HTTP → HTTPS | 301 to `https://compress.alexjungean.com/` |
 | TLS | existing `*.alexjungean.com` certificate, expires 2026-11-14 |
 | Security headers | CSP, `nosniff`, `X-Frame-Options: DENY` present on production |
-| Indexing | pages remain `noindex`; `robots.txt` disallows `/` |
+| Indexing | pages are indexable; `robots.txt` allows `/` and points to `sitemap.xml` |
+| Sitemap | `https://compress.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`) |
+| Search Console DNS TXT | present on `compress.alexjungean.com` |
 
 Smoke is HTTP-only: no script execution and no file upload.
 
@@ -90,7 +92,7 @@ npm run smoke
 
 ## Unresolved gates
 
-1. Search Console / indexing for `compress.alexjungean.com` (pages stay `noindex`)
+1. Click **Verify** and add `https://compress.alexjungean.com/sitemap.xml` in Search Console
 2. WebKit capability, privacy, and offline proofs
 3. Photographic per-file byte and peak-memory ceilings
 4. Node 24 local vs documented Netlify/CI Node 22 (static artifact; no server runtime)

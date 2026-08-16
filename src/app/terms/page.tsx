@@ -4,7 +4,6 @@ import { LegalNav } from "@/components/LegalNav";
 export const metadata: Metadata = {
   title: "Terms",
   description: "Acceptable use and warranty limits for Crushd.",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/terms" },
 };
 

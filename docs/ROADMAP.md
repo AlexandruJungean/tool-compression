@@ -13,10 +13,10 @@
 - [x] Accessibility scan, keyboard/mobile review, security headers, and failure-path polish
 - [x] Netlify exact-artifact preview and production on `compress.alexjungean.com`
 
-## Next — indexing and remaining gates
+## Next — Search Console UI and remaining gates
 
-- [ ] Search Console / sitemap only after indexing is explicitly authorized
-- [ ] Pages stay `noindex` until that authorization
+- [x] Pages are indexable; `sitemap.xml` and `robots.txt` are live
+- [ ] Verify the URL-prefix property and submit the sitemap in Search Console
 
 ## Phase 1 — done locally
 
@@ -33,7 +33,8 @@
 - [x] Security headers and HTTP-only production smoke verified
 - [x] Production services provisioned with approval (Netlify site only)
 - [x] `compress.alexjungean.com` DNS and TLS verified
-- [ ] Search Console/sitemap configured for indexable routes
+- [x] Sitemap and robots published on the production host
+- [ ] Search Console property verified and sitemap submitted in the Google UI
 
 ## Outside the approved roadmap
 

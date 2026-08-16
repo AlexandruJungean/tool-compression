@@ -36,3 +36,13 @@ export function chooseSmartOutput(
     ? "candidate"
     : "original";
 }
+
+export function decideSmartKeep(
+  inputByteLength: number,
+  candidateByteLength: number,
+  keepOriginalIfNotSmaller: boolean,
+): { keepOriginal: boolean; alreadyOptimized: boolean } {
+  const notSmaller = chooseSmartOutput(inputByteLength, candidateByteLength) === "original";
+  const keepOriginal = Boolean(keepOriginalIfNotSmaller) && notSmaller;
+  return { keepOriginal, alreadyOptimized: keepOriginal };
+}

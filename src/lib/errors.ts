@@ -16,3 +16,7 @@ export function canRetryItem(item: {
 }): boolean {
   return item.status === "error" && Boolean(item.format) && Boolean(item.error && RETRYABLE_CODES.has(item.error.code));
 }
+
+export function canUseMainThreadFallback(error: CompressionError, jobStarted: boolean): boolean {
+  return !jobStarted && error.code === "capability-failed";
+}

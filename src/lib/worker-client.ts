@@ -3,11 +3,12 @@ import { fail } from "@/lib/validation";
 import type {
   CompressOptions,
   CompressResult,
+  CompressionError,
   RejectionCode,
   ResourceCeilings,
   RouteId,
 } from "@/types/compression";
-import type { WorkerCompressRequest, WorkerToMain } from "@/workers/protocol";
+import type { MainToWorker, WorkerToMain } from "@/workers/protocol";
 
 const REJECTION_CODES: readonly RejectionCode[] = [
   "unsupported-format",
@@ -41,8 +42,21 @@ function asRejectionCode(code: string): RejectionCode {
 
 type Pending = {
   resolve: (result: CompressResult) => void;
-  timer: number | undefined;
 };
+
+export type StartedJob = {
+  started: true;
+  requestId: string;
+  result: Promise<CompressResult>;
+  cancel: () => void;
+};
+
+export type BeginResult =
+  | StartedJob
+  | {
+      started: false;
+      error: CompressionError;
+    };
 
 export class CompressionWorkerClient {
   private worker: Worker | null = null;
@@ -84,9 +98,6 @@ export class CompressionWorkerClient {
           return;
         }
         this.pending.delete(message.requestId);
-        if (waiter.timer !== undefined) {
-          self.clearTimeout(waiter.timer);
-        }
         if (message.type === "error") {
           waiter.resolve({
             ok: false,
@@ -113,44 +124,33 @@ export class CompressionWorkerClient {
       };
       this.worker.onerror = () => {
         this.resolveStarted?.(false);
-        this.rejectAll("The compression worker failed.");
+        this.rejectAll("capability-failed", "The compression worker failed.");
       };
     });
     return this.started;
   }
 
-  async compress(input: {
+  async begin(input: {
     routeId: RouteId;
     bytes: Uint8Array;
     mime?: string;
     filename?: string;
     options?: CompressOptions;
     ceilings?: ResourceCeilings;
-    timeoutMs?: number;
-  }): Promise<CompressResult> {
-    this.start();
-    if (!this.worker) {
-      return { ok: false, error: fail("capability-failed", "The compression worker is unavailable.") };
+  }): Promise<BeginResult> {
+    const ready = await this.start();
+    if (!ready || !this.worker) {
+      return {
+        started: false,
+        error: fail("capability-failed", "The compression worker is unavailable."),
+      };
     }
 
     const requestId = `req-${this.nextId++}`;
     const copy = toArrayBuffer(input.bytes);
-
-    return new Promise((resolve) => {
-      const timer =
-        input.timeoutMs && Number.isFinite(input.timeoutMs)
-          ? self.setTimeout(() => {
-              this.pending.delete(requestId);
-              resolve({
-                ok: false,
-                error: fail("timeout", `Compression exceeded ${input.timeoutMs} ms.`),
-              });
-            }, input.timeoutMs)
-          : undefined;
-
-      this.pending.set(requestId, { resolve, timer });
-
-      const message: WorkerCompressRequest = {
+    const result = new Promise<CompressResult>((resolve) => {
+      this.pending.set(requestId, { resolve });
+      const message: MainToWorker = {
         type: "compress",
         requestId,
         routeId: input.routeId,
@@ -162,22 +162,61 @@ export class CompressionWorkerClient {
       };
       this.worker?.postMessage(message, [copy]);
     });
+
+    return {
+      started: true,
+      requestId,
+      result,
+      cancel: () => this.cancel(requestId),
+    };
+  }
+
+  cancel(requestId: string): void {
+    const message: MainToWorker = { type: "cancel", requestId };
+    this.worker?.postMessage(message);
+  }
+
+  async compress(input: {
+    routeId: RouteId;
+    bytes: Uint8Array;
+    mime?: string;
+    filename?: string;
+    options?: CompressOptions;
+    ceilings?: ResourceCeilings;
+    timeoutMs?: number;
+  }): Promise<CompressResult> {
+    const begun = await this.begin(input);
+    if (!begun.started) {
+      return { ok: false, error: begun.error };
+    }
+    if (input.timeoutMs && Number.isFinite(input.timeoutMs)) {
+      return Promise.race([
+        begun.result,
+        new Promise<CompressResult>((resolve) => {
+          self.setTimeout(() => {
+            begun.cancel();
+            resolve({
+              ok: false,
+              error: fail("timeout", `Compression exceeded ${input.timeoutMs} ms.`),
+            });
+          }, input.timeoutMs);
+        }),
+      ]);
+    }
+    return begun.result;
   }
 
   terminate(): void {
-    this.rejectAll("The compression worker was terminated.");
+    this.rejectAll("cancelled", "The compression worker was terminated.");
     this.worker?.terminate();
     this.worker = null;
     this.started = null;
     this.resolveStarted = null;
   }
 
-  private rejectAll(message: string): void {
+  private rejectAll(code: RejectionCode, message: string): void {
     for (const [id, waiter] of this.pending) {
-      if (waiter.timer !== undefined) {
-        self.clearTimeout(waiter.timer);
-      }
-      waiter.resolve({ ok: false, error: fail("capability-failed", message) });
+      waiter.resolve({ ok: false, error: fail(code, message) });
       this.pending.delete(id);
     }
   }

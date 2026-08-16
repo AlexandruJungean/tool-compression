@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseSmartOutput } from "@/lib/defaults";
+import { chooseSmartOutput, decideSmartKeep } from "@/lib/defaults";
 import { gateBatchTotals, gateDecodedSize, inspectBytes } from "@/lib/validation";
 import { stillPng } from "../fixtures/images";
 
@@ -41,5 +41,12 @@ describe("resource gates and Smart selection", () => {
     expect(chooseSmartOutput(100, 100)).toBe("original");
     expect(chooseSmartOutput(100, 120)).toBe("original");
     expect(chooseSmartOutput(100, 0)).toBe("original");
+  });
+
+  it("marks already optimized only when the original is kept, including after resize", () => {
+    expect(decideSmartKeep(100, 80, true)).toEqual({ keepOriginal: false, alreadyOptimized: false });
+    expect(decideSmartKeep(100, 120, true)).toEqual({ keepOriginal: true, alreadyOptimized: true });
+    expect(decideSmartKeep(100, 100, true)).toEqual({ keepOriginal: true, alreadyOptimized: true });
+    expect(decideSmartKeep(100, 120, false)).toEqual({ keepOriginal: false, alreadyOptimized: false });
   });
 });

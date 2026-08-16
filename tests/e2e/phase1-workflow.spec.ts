@@ -39,7 +39,7 @@ test("changing max width regenerates the affected result", async ({ page }) => {
   await page.locator("#add-images").setInputFiles({
     name: "sized.jpg",
     mimeType: "image/jpeg",
-    buffer: Buffer.from(stillJpeg(32, 32)),
+    buffer: Buffer.from(stillJpeg(256, 256)),
   });
   await expect(page.getByRole("link", { name: "Download" })).toBeVisible({ timeout: 15_000 });
 

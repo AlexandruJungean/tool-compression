@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRetryItem } from "@/lib/errors";
+import { canRetryItem, canUseMainThreadFallback } from "@/lib/errors";
 import { fail } from "@/lib/validation";
 
 describe("retryable compression errors", () => {
@@ -41,5 +41,15 @@ describe("retryable compression errors", () => {
         error: fail("timeout", "Compression exceeded 8000 ms."),
       }),
     ).toBe(false);
+  });
+
+  it("allows a main-thread fallback only when the worker never started", () => {
+    const unavailable = fail("capability-failed", "The compression worker is unavailable.");
+    expect(canUseMainThreadFallback(unavailable, false)).toBe(true);
+    expect(canUseMainThreadFallback(unavailable, true)).toBe(false);
+    expect(canUseMainThreadFallback(fail("cancelled", "The compression worker was terminated."), false)).toBe(
+      false,
+    );
+    expect(canUseMainThreadFallback(fail("timeout", "Compression exceeded 8000 ms."), false)).toBe(false);
   });
 });

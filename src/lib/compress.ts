@@ -1,6 +1,6 @@
 import { toArrayBuffer } from "@/lib/bytes";
 import { PHASE1_CEILINGS } from "@/lib/ceilings";
-import { SMART_DEFAULTS, chooseSmartOutput } from "@/lib/defaults";
+import { SMART_DEFAULTS, decideSmartKeep } from "@/lib/defaults";
 import { readJpegOrientation } from "@/lib/exif";
 import { FORMATS, getRoute } from "@/lib/registry";
 import {
@@ -228,9 +228,11 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
       ? blob
       : new Blob([toArrayBuffer(outputBytes)], { type: targetSpec.canonicalMime });
 
-  const resized = outputSize.width !== sourceWidth || outputSize.height !== sourceHeight;
-  const notSmaller = chooseSmartOutput(request.bytes.byteLength, outputBytes.byteLength) === "original";
-  const keepOriginal = Boolean(request.options?.keepOriginalIfNotSmaller) && !resized && notSmaller;
+  const { keepOriginal, alreadyOptimized } = decideSmartKeep(
+    request.bytes.byteLength,
+    outputBytes.byteLength,
+    Boolean(request.options?.keepOriginalIfNotSmaller),
+  );
 
   if (keepOriginal) {
     const originalBlob = new Blob([toArrayBuffer(request.bytes)], { type: inspected.mime });
@@ -264,6 +266,6 @@ export async function compressImage(request: CompressRequest): Promise<CompressR
     sourceHeight,
     orientation: route.source === "jpeg" ? readJpegOrientation(request.bytes) : 1,
     inputByteLength: request.bytes.byteLength,
-    alreadyOptimized: notSmaller,
+    alreadyOptimized,
   };
 }

@@ -7,6 +7,9 @@ export function toBase64(bytes: Uint8Array): string {
 }
 
 export async function waitForPhase0(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    window.__CRUSHD_E2E__ = true;
+  });
   await page.goto("/");
   await page.waitForFunction(
     () => window.__CRUSHD_PHASE0__?.ready === true && window.__CRUSHD_PHASE0__?.workerReady === true,

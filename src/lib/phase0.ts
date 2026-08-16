@@ -147,8 +147,7 @@ export function createPhase0Api(): Phase0Api {
       return workerReady;
     },
     preloadWorker: async () => {
-      await worker.start();
-      workerReady = true;
+      workerReady = await worker.start();
     },
     createObjectUrl: (bytes, mime) => urls.create(new Blob([toArrayBuffer(bytes)], { type: mime })),
     revokeAll: () => urls.revokeAll(),

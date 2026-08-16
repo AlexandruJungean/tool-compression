@@ -1,13 +1,22 @@
 import { toArrayBuffer } from "@/lib/bytes";
 import { compressImage } from "@/lib/compress";
-import type { WorkerCompressRequest, WorkerErr, WorkerOk, WorkerReady } from "@/workers/protocol";
+import type { MainToWorker, WorkerErr, WorkerOk, WorkerReady } from "@/workers/protocol";
 
 const ready: WorkerReady = { type: "ready" };
 self.postMessage(ready);
 
-self.onmessage = async (event: MessageEvent<WorkerCompressRequest>) => {
+const cancelled = new Set<string>();
+
+self.onmessage = async (event: MessageEvent<MainToWorker>) => {
   const message = event.data;
-  if (!message || message.type !== "compress") {
+  if (!message) {
+    return;
+  }
+  if (message.type === "cancel") {
+    cancelled.add(message.requestId);
+    return;
+  }
+  if (message.type !== "compress") {
     return;
   }
 
@@ -19,6 +28,18 @@ self.onmessage = async (event: MessageEvent<WorkerCompressRequest>) => {
     options: message.options,
     ceilings: message.ceilings,
   });
+
+  if (cancelled.has(message.requestId)) {
+    cancelled.delete(message.requestId);
+    const response: WorkerErr = {
+      type: "error",
+      requestId: message.requestId,
+      code: "cancelled",
+      message: "Compression was cancelled.",
+    };
+    self.postMessage(response);
+    return;
+  }
 
   if (!result.ok) {
     const response: WorkerErr = {

@@ -1,3 +1,6 @@
+/** Delay before revoking a ZIP object URL so the browser can start the download. */
+export const ZIP_DOWNLOAD_REVOKE_MS = 30_000;
+
 export class ObjectUrlRegistry {
   private readonly urls = new Set<string>();
 

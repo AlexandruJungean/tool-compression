@@ -7,15 +7,16 @@ import { PHASE1_CEILINGS } from "@/lib/ceilings";
 import { compressImage } from "@/lib/compress";
 import { SMART_DEFAULTS } from "@/lib/defaults";
 import { createLimiter } from "@/lib/limiter";
-import { canRetryItem } from "@/lib/errors";
+import { canRetryItem, canUseMainThreadFallback } from "@/lib/errors";
 import { acceptAttribute, outputFilename, uniqueOutputNames, zipFilename } from "@/lib/names";
-import { ObjectUrlRegistry } from "@/lib/object-urls";
+import { ObjectUrlRegistry, ZIP_DOWNLOAD_REVOKE_MS } from "@/lib/object-urls";
 import { FORMATS, routeFor } from "@/lib/registry";
 import { fail, gateBatchTotals, gateDecodedSize, inspectBytes } from "@/lib/validation";
 import { CompressionWorkerClient } from "@/lib/worker-client";
 import { createZip } from "@/lib/zip";
 import type {
   CompressOptions,
+  CompressResult,
   CompressSuccess,
   CompressionError,
   ImageFormat,
@@ -110,8 +111,9 @@ async function decodeSize(bytes: Uint8Array, mime: string): Promise<{ width: num
 export function useCompressor() {
   const urls = useMemo(() => new ObjectUrlRegistry(), []);
   const worker = useMemo(() => new CompressionWorkerClient(), []);
-  const limit = useMemo(() => createLimiter(PHASE1_CEILINGS.maxConcurrency), []);
+  const limiter = useMemo(() => createLimiter(PHASE1_CEILINGS.maxConcurrency), []);
   const generation = useRef(0);
+  const jobs = useRef(new Map<string, { requestId: string; cancel: () => void }>());
   const [state, setState] = useState<CompressorState>(INITIAL);
   const stateRef = useRef(state);
 
@@ -141,41 +143,16 @@ export function useCompressor() {
     [disposeDerived, urls],
   );
 
-  const compressOne = useCallback(
-    async (item: QueueItem, settings: CompressorState, gen: number) => {
-      if (!item.format) {
-        return;
-      }
-      setState((current) => ({
-        ...current,
-        items: current.items.map((entry) =>
-          entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry,
-        ),
-      }));
+  const itemIsCurrent = useCallback((id: string, gen: number) => {
+    return generation.current === gen && stateRef.current.items.some((entry) => entry.id === id);
+  }, []);
 
-      const request = {
-        routeId: routeFor(item.format).id,
-        bytes: item.bytes,
-        mime: item.mime,
-        filename: item.filename,
-        options: optionsFor(item.format, settings),
-        ceilings: PHASE1_CEILINGS,
-        timeoutMs: PHASE1_CEILINGS.processingTimeoutMs,
-      };
-
-      let result = await limit(() => worker.compress(request));
-      if (!result.ok && result.error.code === "capability-failed") {
-        result = await compressImage(request);
-      }
-
-      if (generation.current !== gen) {
-        return;
-      }
-
+  const applyResult = useCallback(
+    (id: string, result: CompressResult) => {
       setState((current) => ({
         ...current,
         items: current.items.map((entry) => {
-          if (entry.id !== item.id) {
+          if (entry.id !== id) {
             return entry;
           }
           disposeDerived(entry);
@@ -195,12 +172,121 @@ export function useCompressor() {
         }),
       }));
     },
-    [disposeDerived, limit, urls, worker],
+    [disposeDerived, urls],
+  );
+
+  const cancelAllJobs = useCallback(() => {
+    for (const job of jobs.current.values()) {
+      job.cancel();
+    }
+    jobs.current.clear();
+  }, []);
+
+  const compressOne = useCallback(
+    async (item: QueueItem, settings: CompressorState, gen: number) => {
+      if (!item.format) {
+        return;
+      }
+
+      await limiter.acquire();
+      let released = false;
+      const release = () => {
+        if (!released) {
+          released = true;
+          limiter.release();
+        }
+      };
+
+      if (generation.current !== gen) {
+        release();
+        return;
+      }
+
+      setState((current) => ({
+        ...current,
+        items: current.items.map((entry) =>
+          entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry,
+        ),
+      }));
+
+      const request = {
+        routeId: routeFor(item.format).id,
+        bytes: item.bytes,
+        mime: item.mime,
+        filename: item.filename,
+        options: optionsFor(item.format, settings),
+        ceilings: PHASE1_CEILINGS,
+        timeoutMs: PHASE1_CEILINGS.processingTimeoutMs,
+      };
+
+      const begun = await worker.begin(request);
+      if (!begun.started) {
+        release();
+        if (!itemIsCurrent(item.id, gen)) {
+          return;
+        }
+        if (canUseMainThreadFallback(begun.error, false)) {
+          const fallback = await compressImage(request);
+          if (!itemIsCurrent(item.id, gen)) {
+            return;
+          }
+          applyResult(item.id, fallback);
+          return;
+        }
+        applyResult(item.id, { ok: false, error: begun.error });
+        return;
+      }
+
+      jobs.current.set(item.id, { requestId: begun.requestId, cancel: begun.cancel });
+
+      let result: CompressResult;
+      try {
+        const timeoutMs = request.timeoutMs;
+        if (timeoutMs && Number.isFinite(timeoutMs)) {
+          let timeoutHandle: number | undefined;
+          const timeoutPromise = new Promise<CompressResult>((resolve) => {
+            timeoutHandle = self.setTimeout(() => {
+              begun.cancel();
+              resolve({
+                ok: false,
+                error: fail("timeout", `Compression exceeded ${timeoutMs} ms.`),
+              });
+            }, timeoutMs);
+          });
+          result = await Promise.race([begun.result, timeoutPromise]);
+          if (timeoutHandle !== undefined) {
+            self.clearTimeout(timeoutHandle);
+          }
+          void begun.result.finally(release);
+        } else {
+          result = await begun.result;
+          release();
+        }
+      } catch (error) {
+        release();
+        throw error;
+      } finally {
+        const tracked = jobs.current.get(item.id);
+        if (tracked?.requestId === begun.requestId) {
+          jobs.current.delete(item.id);
+        }
+      }
+
+      if (!itemIsCurrent(item.id, gen)) {
+        return;
+      }
+      if (!result.ok && result.error.code === "cancelled") {
+        return;
+      }
+      applyResult(item.id, result);
+    },
+    [applyResult, itemIsCurrent, limiter, worker],
   );
 
   const reprocess = useCallback(
     (predicate: (item: QueueItem) => boolean) => {
       const gen = ++generation.current;
+      cancelAllJobs();
       const settings = stateRef.current;
       setState((current) => {
         const nextItems = current.items.map((item) => {
@@ -228,7 +314,7 @@ export function useCompressor() {
         return { ...current, items: nextItems };
       });
     },
-    [compressOne, disposeDerived],
+    [cancelAllJobs, compressOne, disposeDerived],
   );
 
   const addFiles = useCallback(
@@ -245,9 +331,16 @@ export function useCompressor() {
         0,
       );
 
+      const abandonAdditions = () => {
+        for (const item of additions) {
+          disposeAll(item);
+        }
+      };
+
       for (const file of files) {
         const bytes = new Uint8Array(await file.arrayBuffer());
         if (generation.current !== gen) {
+          abandonAdditions();
           return;
         }
         const filename = file.name || "untitled";
@@ -339,15 +432,24 @@ export function useCompressor() {
         });
       }
 
-      setState((latest) => ({ ...latest, items: [...latest.items, ...additions] }));
+      if (generation.current !== gen) {
+        abandonAdditions();
+        return;
+      }
+
+      setState((latest) => {
+        const next = { ...latest, items: [...latest.items, ...additions] };
+        stateRef.current = next;
+        return next;
+      });
       const settings = stateRef.current;
       for (const item of additions) {
         if (item.status === "queued") {
-          void compressOne(item, settings, generation.current);
+          void compressOne(item, settings, gen);
         }
       }
     },
-    [compressOne, urls],
+    [compressOne, disposeAll, urls],
   );
 
   const setJpegQuality = useCallback(
@@ -398,6 +500,8 @@ export function useCompressor() {
 
   const removeItem = useCallback(
     (id: string) => {
+      jobs.current.get(id)?.cancel();
+      jobs.current.delete(id);
       setState((current) => {
         const item = current.items.find((entry) => entry.id === id);
         if (item) {
@@ -422,6 +526,7 @@ export function useCompressor() {
 
   const reset = useCallback(() => {
     generation.current += 1;
+    cancelAllJobs();
     for (const item of stateRef.current.items) {
       disposeAll(item);
     }
@@ -433,7 +538,7 @@ export function useCompressor() {
       disabledFormats: current.disabledFormats,
       capabilityMessage: current.capabilityMessage,
     }));
-  }, [disposeAll, urls, worker]);
+  }, [cancelAllJobs, disposeAll, urls, worker]);
 
   const downloadZip = useCallback(() => {
     const successful = stateRef.current.items.filter(
@@ -457,7 +562,7 @@ export function useCompressor() {
     anchor.href = url;
     anchor.download = zipFilename();
     anchor.click();
-    queueMicrotask(() => urls.revoke(url));
+    self.setTimeout(() => urls.revoke(url), ZIP_DOWNLOAD_REVOKE_MS);
   }, [urls]);
 
   useEffect(() => {
@@ -477,10 +582,11 @@ export function useCompressor() {
     });
     return () => {
       generation.current += 1;
+      cancelAllJobs();
       urls.revokeAll();
       worker.terminate();
     };
-  }, [urls, worker]);
+  }, [cancelAllJobs, urls, worker]);
 
   const presentFormats = state.items
     .map((item) => item.format)

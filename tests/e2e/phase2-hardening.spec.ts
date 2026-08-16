@@ -104,6 +104,13 @@ test("pasted image files use the local compression path", async ({ page }) => {
   expect(requests.slice(before).filter((url) => /^https?:/i.test(url))).toEqual([]);
 });
 
+test("the Phase 0 test harness is not mounted on the public tool route", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => window.__CRUSHD_PHASE0__)).toBeUndefined();
+  expect(await page.evaluate(() => window.__CRUSHD_E2E__)).toBeUndefined();
+});
+
 test("unknown routes render the local 404 page with the required footer", async ({ page }) => {
   const response = await page.goto("/missing-page");
   expect(response?.status()).toBe(404);

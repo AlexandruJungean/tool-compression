@@ -11,6 +11,13 @@ export type WorkerCompressRequest = {
   ceilings?: ResourceCeilings;
 };
 
+export type WorkerCancelRequest = {
+  type: "cancel";
+  requestId: string;
+};
+
+export type MainToWorker = WorkerCompressRequest | WorkerCancelRequest;
+
 export type WorkerOk = {
   type: "ok";
   requestId: string;

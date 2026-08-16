@@ -105,8 +105,8 @@ export function CompressorApp() {
             Smart mode
           </p>
           <p className="text-sm text-text-muted">
-            Same format and dimensions. Metadata is stripped. The original is kept when a
-            candidate is not smaller.
+            Same format and dimensions. A smaller output has metadata stripped. If the
+            candidate is not smaller, the original file is kept as-is.
           </p>
         </div>
 
@@ -301,9 +301,10 @@ function SupportingCopy() {
           What does Smart mode do?
         </summary>
         <p className="mt-2">
-          Smart mode keeps the format and pixel size, applies orientation, strips metadata,
-          and preserves PNG and WebP transparency. If the compressed file is not smaller, the
-          original is kept and marked already optimized.
+          Smart mode keeps the format and pixel size, applies orientation, and preserves PNG
+          and WebP transparency. A smaller candidate is written without source metadata. If
+          the candidate is not smaller, the original file is kept as-is and marked already
+          optimized.
         </p>
       </details>
       <details className="rounded-md border border-white/5 px-3 py-2">

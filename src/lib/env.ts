@@ -7,4 +7,5 @@ function readPublic(name: "NEXT_PUBLIC_SITE_URL" | "NEXT_PUBLIC_PRODUCT_NAME", f
 }
 
 export const SITE_URL = readPublic("NEXT_PUBLIC_SITE_URL", "https://compress.alexjungean.com");
-export const PRODUCT_NAME = readPublic("NEXT_PUBLIC_PRODUCT_NAME", "Crushd");
+export const PRODUCT_NAME = readPublic("NEXT_PUBLIC_PRODUCT_NAME", "File Compression");
+export const SITE_TITLE = `${PRODUCT_NAME} - Tool - by Alexandru Jungean`;

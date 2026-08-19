@@ -1,5 +1,5 @@
 {
-  "name": "crushd",
+  "name": "file-compression",
   "private": true,
   "description": "Browser-local still-image compressor for JPEG, PNG, and WebP.",
   "engines": {

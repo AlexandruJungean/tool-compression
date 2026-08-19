@@ -5,7 +5,7 @@ Copy everything below the separator into a new Cursor conversation opened from
 
 ---
 
-You are implementing **Crushd (Compression Tool)** in the private repository
+You are implementing **File Compression** in the private repository
 `tool-compression`, located at `~/projects/tool-compression` in Ubuntu/WSL.
 
 Goal: Complete **Phase 0 only**: scaffold the local application and establish

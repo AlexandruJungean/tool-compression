@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LegalNav } from "@/components/LegalNav";
 import { useCompressor, type QueueItem } from "@/features/compressor/useCompressor";
 import { bytesSaved, formatBytes, percentToQuality, qualityToPercent, reductionPercent } from "@/lib/results";
 
@@ -57,8 +56,12 @@ export function CompressorApp() {
   return (
     <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
       <header className="space-y-2">
-        <LegalNav />
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-text">Crushd</h1>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+            File Compression
+          </h1>
+          <p className="text-sm font-semibold text-brand">by Alex Jungean</p>
+        </div>
         <p className="max-w-2xl text-sm text-text-secondary">
           Compress files locally. Keep them private. Still JPEG, PNG, and WebP stay in this
           browser.{" "}
@@ -300,7 +303,7 @@ function SupportingCopy() {
     <section className="space-y-4 text-sm text-text-secondary">
       <h2 className="font-display text-xl font-medium text-text">How it works</h2>
       <p>
-        Crushd compresses still JPEG, PNG, and WebP images in this browser. Files are not
+        File Compression compresses still JPEG, PNG, and WebP images in this browser. Files are not
         uploaded. Each image stays in its original format. Animated images, AVIF, SVG, and
         damaged files are rejected locally.
       </p>
@@ -329,7 +332,7 @@ function SupportingCopy() {
           Why was a file rejected?
         </summary>
         <p className="mt-2">
-          The file may be animated, a format Crushd does not accept, truncated, or larger
+          The file may be animated, a format File Compression does not accept, truncated, or larger
           than this browser can process locally. The error next to that file explains the
           reason. Other files in the batch continue.
         </p>

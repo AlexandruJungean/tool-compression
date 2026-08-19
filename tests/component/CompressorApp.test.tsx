@@ -37,10 +37,6 @@ vi.mock("@/features/compressor/useCompressor", () => ({
   useCompressor: () => mockCompressor,
 }));
 
-vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: string }) => <a href={href}>{children}</a>,
-}));
-
 import { CompressorApp } from "@/features/compressor/CompressorApp";
 
 describe("CompressorApp", () => {

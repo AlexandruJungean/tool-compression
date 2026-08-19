@@ -1,4 +1,4 @@
-# Crushd — implementation plan
+# File Compression — implementation plan
 
 **Repository:** `tool-compression`
 **Production domain:** `https://compress.alexjungean.com`

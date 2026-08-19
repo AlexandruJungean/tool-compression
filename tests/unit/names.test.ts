@@ -8,7 +8,7 @@ describe("output names", () => {
   });
 
   it("names the ZIP archive", () => {
-    expect(zipFilename()).toBe("crushd-images.zip");
+    expect(zipFilename()).toBe("file-compression-images.zip");
   });
 
   it("disambiguates duplicate ZIP entry names", () => {

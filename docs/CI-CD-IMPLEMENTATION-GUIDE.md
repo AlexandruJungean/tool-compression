@@ -328,7 +328,7 @@ Record names only; never values.
 |------|-----------|-------|
 | `GITHUB_TOKEN` | GitHub-provided | Read-only CI; release metadata only if explicitly granted |
 | `NETLIFY_AUTH_TOKEN` | GitHub `production` secret | Deploy this Netlify site only |
-| `NETLIFY_SITE_ID` | GitHub `production` variable/secret | Crushd site identifier |
+| `NETLIFY_SITE_ID` | GitHub `production` variable/secret | File Compression site identifier |
 
 Do not create unused Supabase, R2, codec-service, or upload credentials. Public
 site URL and feature limits are configuration, not secrets.

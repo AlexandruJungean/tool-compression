@@ -79,11 +79,11 @@ if (robots.response.status !== 200 || !robots.body.includes("sitemap.xml") || !/
 }
 
 const llms = await get("/llms.txt");
-if (llms.response.status !== 200 || !llms.body.includes("Crushd")) {
+if (llms.response.status !== 200 || !llms.body.includes("File Compression")) {
   fail("/llms.txt missing or incomplete");
 }
 
-for (const path of ["/favicon.ico", "/icon.png", "/og.png"]) {
+for (const path of ["/favicon.ico", "/favicon.png", "/apple-touch-icon.png", "/logo.webp", "/og.png"]) {
   const asset = await get(path);
   if (asset.response.status !== 200) {
     fail(`${path} returned ${asset.response.status}`);

@@ -11,8 +11,9 @@ selector, settings wizard, account wall, or redundant start button.
 ## First viewport
 
 ```text
-Compact product header
-H1 + one-line browser-local privacy promise
+Site header with logo
+H1 File Compression + by Alex Jungean
+One-line browser-local privacy promise
 Large drop zone / Add images
 Smart mode badge + Advanced settings (collapsed)
 Queue/results as soon as files are added

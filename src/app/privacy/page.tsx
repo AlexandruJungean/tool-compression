@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { LegalNav } from "@/components/LegalNav";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "How Crushd processes images in the browser.",
+  description: "How File Compression processes images in the browser.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <LegalNav />
-      <h1 className="mt-4 font-display text-4xl font-semibold text-text">Privacy</h1>
+      <h1 className="font-display text-4xl font-semibold text-text">Privacy</h1>
       <div className="mt-4 space-y-3 text-sm text-text-secondary">
         <p>
-          Crushd compresses images in this browser. Source files, derived bytes, filenames,
+          File Compression compresses images in this browser. Source files, derived bytes, filenames,
           previews, and file-linked dimensions stay in local memory for the current page
           session.
         </p>

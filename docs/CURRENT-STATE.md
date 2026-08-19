@@ -50,7 +50,7 @@ artifact:
 - Capability probes run in the worker after `start()`
 - PNG text-strip, privacy body/header inspection, ZIP download, and
   CompressorApp component tests
-- `public/favicon.ico`, `public/icon.png`, and `public/og.png`
+- `public/favicon.ico`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/logo.webp`, and `public/og.png`
 - Larger before/after previews
 - README, UX, and CI/CD docs catch-up
 

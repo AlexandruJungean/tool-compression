@@ -8,7 +8,7 @@ export function outputFilename(inputName: string, extension: string): string {
 }
 
 export function zipFilename(): string {
-  return "crushd-images.zip";
+  return "file-compression-images.zip";
 }
 
 export function uniqueOutputNames(names: string[]): string[] {

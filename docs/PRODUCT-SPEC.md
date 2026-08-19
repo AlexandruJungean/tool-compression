@@ -2,7 +2,7 @@
 
 ## Product
 
-**Working name:** Crushd
+**Name:** File Compression
 **Category:** Compression Tool
 **Domain:** `https://compress.alexjungean.com`
 

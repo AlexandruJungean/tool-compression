@@ -5,6 +5,7 @@ const pages = ["/", "/privacy", "/terms"] as const;
 for (const pathname of pages) {
   test(`footer attribution is exact on ${pathname}`, async ({ page }) => {
     await page.goto(pathname);
+    await expect(page).toHaveTitle(/File Compression/);
     const footer = page.locator("footer");
     await expect(footer).toHaveText("Developed by Alexandru Jungean");
     const link = footer.getByRole("link", { name: "Alexandru Jungean" });

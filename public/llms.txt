@@ -1,6 +1,6 @@
-# Crushd
+# File Compression
 
-Crushd compresses still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
+File Compression compresses still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
 
 Published routes:
 

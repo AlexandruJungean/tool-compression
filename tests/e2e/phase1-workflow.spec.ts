@@ -7,7 +7,7 @@ test("Add images is above the fold and Advanced settings starts closed", async (
   await page.goto("/");
   const zone = page.getByTestId("add-images-zone");
   await expect(zone).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "Crushd" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "File Compression" })).toBeVisible();
   await expect(page.locator("details").first()).not.toHaveAttribute("open");
   await expect(page.locator("#add-images")).toBeFocused();
 });
@@ -61,7 +61,7 @@ test("Download all saves a ZIP with the visible output names", async ({ page }) 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download all" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("crushd-images.zip");
+  expect(download.suggestedFilename()).toBe("file-compression-images.zip");
 
   const path = await download.path();
   expect(path).toBeTruthy();

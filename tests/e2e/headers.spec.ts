@@ -46,9 +46,16 @@ test("brand assets are published without user data", async ({ request }) => {
   expect(favicon.ok()).toBe(true);
   expect((await favicon.body())[0]).toBe(0x00);
 
-  const icon = await request.get("/icon.png");
-  expect(icon.ok()).toBe(true);
-  expect(icon.headers()["content-type"]).toMatch(/image\/png/);
+  const faviconPng = await request.get("/favicon.png");
+  expect(faviconPng.ok()).toBe(true);
+  expect(faviconPng.headers()["content-type"]).toMatch(/image\/png/);
+
+  const apple = await request.get("/apple-touch-icon.png");
+  expect(apple.ok()).toBe(true);
+  expect(apple.headers()["content-type"]).toMatch(/image\/png/);
+
+  const logo = await request.get("/logo.webp");
+  expect(logo.ok()).toBe(true);
 
   const og = await request.get("/og.png");
   expect(og.ok()).toBe(true);

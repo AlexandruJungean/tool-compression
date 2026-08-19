@@ -1,4 +1,4 @@
-# Crushd — Compression Tool
+# File Compression
 
 A privacy-first image compressor. The free workflow runs entirely in the
 browser after the page and bundled codecs load.

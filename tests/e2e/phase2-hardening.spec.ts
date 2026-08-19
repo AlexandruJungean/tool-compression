@@ -13,7 +13,7 @@ test("Add images stays above the fold at 360×800", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#add-images")).toBeFocused();
   await expect(page.getByTestId("add-images-zone")).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "Crushd" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "File Compression" })).toBeInViewport();
   await expect(page.locator("details").first()).not.toHaveAttribute("open");
 });
 

@@ -60,7 +60,7 @@ export function CompressorApp() {
           <h1 className="font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
             File Compression
           </h1>
-          <p className="text-sm font-semibold text-brand">by Alex Jungean</p>
+          <p className="text-sm font-semibold text-brand-light">by Alex Jungean</p>
         </div>
         <p className="max-w-2xl text-sm text-text-secondary">
           Compress files locally. Keep them private. Still JPEG, PNG, and WebP stay in this

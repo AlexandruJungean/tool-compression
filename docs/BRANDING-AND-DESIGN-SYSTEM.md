@@ -1,9 +1,9 @@
 # Branding and design system
 
-The five products form a visually related **Jungean Tools** suite. The portfolio
-at [alexjungean.com](https://alexjungean.com) is the source for the shared shell.
+The tools share a **Jungean Tools** shell. [alexjungean.com](https://alexjungean.com)
+is the source for tokens, type, and footer.
 
-## Required tokens
+## Tokens
 
 | Token | Value | Purpose |
 |---|---:|---|
@@ -17,41 +17,49 @@ at [alexjungean.com](https://alexjungean.com) is the source for the shared shell
 | `--error` | `#d66f6f` | validation/destructive state |
 | `--product-accent` | `#2563EB` | restrained product-specific state |
 
-The product accent is secondary. Navigation, typography, surfaces, footer, and
-focus behavior must still be recognizably aligned with the portfolio.
+The product accent is secondary. Navigation, type, surfaces, footer, and focus
+must stay aligned with the portfolio.
 
 ## Typography
 
-- Headings/display: **Clash Display**, weights 500 and 600.
-- Body/UI: **Inter**, weights 400 and 600.
-- Self-host the licensed `.woff2` files copied from the portfolio project.
-- Use system fallbacks and `font-display: swap`.
+- Headings: **Clash Display** 500 and 600, self-hosted under `src/app/fonts/`.
+- Body/UI: **Inter** 400 and 600, same directory.
+- System fallbacks and `font-display: swap`.
 
 ## Visual rules
 
 - Dark-first (`color-scheme: dark`).
-- Rounded controls around `0.5rem`; avoid excessive pill styling.
-- Subtle panels: `rgba(255,255,255,0.03)`.
-- Brand wash: `rgba(103,139,158,0.06)`.
-- Clear focus rings, strong contrast, and visible errors.
+- Rounded controls around `0.5rem`; avoid pill-heavy chrome.
+- Subtle panels: `rgba(255,255,255,0.03)`. Brand wash: `rgba(103,139,158,0.06)`.
+- Visible focus, strong contrast, visible errors.
 - Motion is functional and honors `prefers-reduced-motion`.
-- Avoid generic purple AI gradients, decorative dashboard clutter, and card grids
-  where a single focused tool surface is clearer.
+- No generic purple AI gradients or marketing card grids on the tool surface.
+
+The drop/picker owns the first viewport. **Advanced settings** is a closed
+disclosure below it. Results replace unused drop-zone space; supporting copy
+stays below.
 
 ## Voice
 
-Direct, calm, technical, and precise. Use sentence case. Explain limitations near
-the relevant control. Never use fear-based privacy copy.
+Direct, calm, technical, sentence case. Explain limits next to the control.
+No fear-based privacy copy.
 
 ## Footer
 
-The exact, non-optional implementation is defined in
-[FOOTER-REQUIREMENT.md](FOOTER-REQUIREMENT.md).
+Every public page, including the homepage tool surface and mobile, must show
+exactly:
 
-## Progressive disclosure and visual hierarchy
+> Developed by [Alexandru Jungean](https://alexjungean.com)
 
-The primary drop/picker occupies the visual emphasis of the first viewport.
-**Advanced settings** uses an accessible disclosure below the primary
-control, closed by default. Opening it must not navigate, replace results, or
-hide the main action. Results progressively replace unused drop-zone space;
-supporting content stays below. Do not use a full-screen marketing hero.
+Rules:
+
+- Render it from the shared root-layout footer.
+- The visible text is exactly `Developed by Alexandru Jungean`.
+- The name links to `https://alexjungean.com`, `target="_blank"`,
+  `rel="noopener noreferrer"`.
+- Do not add `nofollow` or replace the link with plain text.
+- If the UI is localized, the English phrase `Developed by` and the linked
+  name/URL stay unchanged.
+
+`SiteFooter` plus its component and e2e tests are the implementation of this
+contract.

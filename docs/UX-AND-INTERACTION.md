@@ -1,12 +1,8 @@
-# UX and interaction contract
+# UX and interaction
 
-**Status:** normative; Phase 2 local keyboard/mobile and failure-path evidence is recorded
-
-## Objective
-
-The shortest path is: **drop, pick, or paste images → automatic Smart
-compression → download**. The user must not cross a marketing hero, format
-selector, settings wizard, account wall, or redundant start button.
+The shortest path is **drop, pick, or paste images → automatic Smart
+compression → download**. No marketing hero, format selector, settings wizard,
+account wall, or extra start button.
 
 ## First viewport
 
@@ -20,14 +16,14 @@ Queue/results as soon as files are added
 Supporting instructions and FAQ below the tool
 ```
 
-The native file input is the keyboard/mobile source of truth. Drag/drop and
+The native file input is the keyboard and mobile source of truth. Drag/drop and
 clipboard image files are enhancements. Pasted text or URLs are never fetched.
 
 ## Quick path
 
 1. Focus **Add images** on load; Enter/Space opens the picker.
-2. Drop/pick/paste files. Validate each locally by signature, declared metadata,
-   full decode, still-image state, capability, and measured resource limits.
+2. Validate each file locally (signature, declared metadata, full decode,
+   still-image, capability, resource ceilings).
 3. Start valid jobs automatically in Smart mode. Keep rejected files visible
    with actionable per-file errors.
 4. Reveal each result as it completes. Show before/after bytes and reduction.
@@ -35,61 +31,49 @@ clipboard image files are enhancements. Pasted text or URLs are never fetched.
 
 ## Smart defaults
 
-Smart mode is selected initially:
+- Keep source format and original oriented dimensions.
+- Apply orientation, strip metadata, preserve PNG/WebP alpha.
+- Never upscale. Never fall back to another format or a server.
+- Emit the candidate only when it is valid and strictly smaller; otherwise
+  keep the original and report **Already optimized**.
 
-- preserve source format and original oriented dimensions;
-- apply orientation to pixels, strip metadata, and preserve PNG/WebP alpha;
-- choose format-specific encoder parameters from the Phase 0 fixture/browser
-  benchmark, not from intuition;
-- accept only a correctly signed/typed output that is smaller than the input;
-- otherwise preserve the original and report **Already optimized**;
-- never upscale and never fall back to another format or server.
-
-Phase 0 compared candidate encoder settings on representative synthetic fixtures
-and recorded size, mean channel error, browser support, duration, and heap
-readings. Evidence is in `docs/CURRENT-STATE.md`.
-
-Phase 1 adopted these Smart defaults:
+Adopted encoder values (from browser measurements; evidence in
+`docs/CURRENT-STATE.md`):
 
 - JPEG quality `0.8`
 - WebP quality `0.85`
-- PNG: re-encode with the browser encoder and keep the original when the
+- PNG: re-encode with the browser encoder; keep the original when the
   candidate is not strictly smaller
 
-Production is live on `https://compress.alexjungean.com`. Remaining open
-gates are listed in `docs/CURRENT-STATE.md`.
+## Advanced settings
 
-## Progressive controls
-
-**Advanced settings** is closed by default and expands in place:
-
-- quality for formats/modes where it has defined behavior;
-- maximum width/height with aspect ratio locked initially;
-- **Reset to Smart**.
-
-Hide irrelevant controls rather than showing unexplained disabled inputs. Changes
-cancel stale work and regenerate affected results; they do not require a page
-refresh or another start click.
+Closed by default. Expands in place with quality (where it applies), max
+width/height with aspect ratio locked initially, and **Reset to Smart**.
+Hide irrelevant controls. A change cancels stale work and regenerates
+affected results only—no page refresh, no second start click. Values apply
+when the field is committed, not on every keystroke.
 
 ## States
 
 `idle → validating → processing → partial results → complete`
 
-Per-file states are `queued`, `processing`, `ready`, `already optimized`,
-`cancelled`, or `error`. Remove releases only that file. Reset cancels all jobs,
-revokes URLs, releases buffers/workers, and restores Smart mode.
+Per-file: `queued`, `processing`, `ready`, `already optimized`, `cancelled`,
+or `error`. Remove releases only that file. Reset cancels all jobs, revokes
+URLs, releases buffers/workers, and restores Smart mode.
 
 ## Mobile, keyboard, and performance
 
-- Keep Add images and current results inside the first viewport where practical.
-- Minimum 44×44 CSS-pixel touch targets; progress is announced without stealing focus.
-- Heavy codecs load same-origin after input or browser idle; work uses bounded workers.
-- Batch concurrency and ZIP availability follow measured memory ceilings.
-- Advanced disclosure and all downloads are keyboard operable and respect reduced motion.
+- Keep Add images and current results in the first viewport where practical.
+- Minimum 44×44 CSS-pixel touch targets; progress is announced without
+  stealing focus.
+- Heavy work uses bounded same-origin workers. ZIP availability follows
+  measured memory ceilings.
+- Advanced disclosure and downloads are keyboard operable and honor
+  `prefers-reduced-motion`.
 
-## Release acceptance
+## Acceptance
 
-Zero extra clicks after valid input; Advanced closed initially; no network during
-processing; no larger candidate replaces an original; settings regenerate
-deterministically; 360×800 and keyboard paths complete; supporting copy never
-precedes the tool.
+Zero extra clicks after valid input; Advanced closed initially; no network
+during processing; no larger candidate replaces an original; settings
+regenerate deterministically; 360×800 and keyboard paths complete; supporting
+copy never precedes the tool.

@@ -1,120 +1,77 @@
 # Testing and quality
 
-## Required scripts
-
-```json
-{
-  "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
-    "build": "next build"
-  }
-}
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+npm run test:a11y
+npm run build
 ```
 
-Install current stable tools through npm; the snippet defines command names, not versions.
+`npm run build` writes `out/` and copies Netlify headers onto the artifact.
 
-## Test pyramid
+## Pyramid
 
-- Unit: registry invariants, MIME/extension/signature validation, container and
-  animation detection, limit checks, calculations, naming, and cleanup state.
-- Component: file selection, settings, actionable per-file errors, keyboard flow,
-  result state, and footer contract.
-- Integration: bundled worker/codec decode/encode, orientation normalization,
-  metadata stripping, alpha preservation, ZIP assembly, cancellation, and object URLs.
-- E2E: supported paths, mixed failures, offline operation, network interception,
-  accessibility, mobile layout, and resource-boundary behavior.
+- Unit: registry, MIME/signature/extension, animation, limits, naming, cleanup.
+- Component: file selection, settings, per-file errors, keyboard flow, results,
+  footer contract.
+- E2E: supported paths, mixed failures, offline, network interception,
+  accessibility, mobile layout, resource boundaries.
 
-## Synthetic fixture contract
+## Fixtures
 
-Fixtures must be small, deterministic, redistributable, generated/synthetic, and
-stored locally. Never use customer, personal, remotely fetched, or secret-bearing files.
+Small, deterministic, synthetic, stored in-repo. Never use customer, personal,
+remote, or secret-bearing files.
 
-Required fixture families:
+Required families:
 
-- Valid still JPEG (`image/jpeg`, `.jpg`/`.jpeg`, `FF D8 FF`), PNG
-  (`image/png`, `.png`, the eight-byte PNG signature), and WebP (`image/webp`,
-  `.webp`, `RIFF....WEBP`) inputs and expected same-format outputs.
-- EXIF orientations 1–8, including mirrored cases, plus known pixel/color markers
-  that prove visual orientation is retained while EXIF/XMP/IPTC/GPS/comments/
-  thumbnails are absent from output.
-- Transparent and semi-transparent PNG/WebP edges that prove alpha preservation.
-- Empty MIME and missing extension positive cases; declared MIME/extension
-  conflicts as negative cases.
-- Malformed headers/chunks, inconsistent container lengths, and files truncated
-  at representative decode stages.
+- Valid still JPEG / PNG / WebP inputs and same-format outputs (signatures in
+  `docs/PRODUCT-SPEC.md`).
+- EXIF orientations 1–8, including mirrored cases, with pixel markers that
+  prove orientation is applied and EXIF/XMP/IPTC/GPS/comments/thumbnails are
+  absent from output.
+- Transparent and semi-transparent PNG/WebP edges.
+- Empty MIME / missing extension (pass) and declared conflicts (fail).
+- Malformed headers, inconsistent lengths, and truncated files.
 - APNG `acTL`, animated WebP `ANIM`/`ANMF`, AVIF-brand, SVG/XML, and unrelated
-  format signatures, all with rejection expectations.
-- Output checks for canonical MIME, exact signature, `.jpg`/`.png`/`.webp`
-  extension, non-empty content, dimensions, and no silent encoder fallback.
-- At-limit and over-limit byte, decoded-pixel, longest-edge, aggregate-batch,
-  concurrency, timeout, and memory scenarios after Phase 0 establishes exact values.
+  signatures — all rejected.
+- Output checks: canonical MIME, signature, `.jpg` / `.png` / `.webp`,
+  non-empty body, no silent encoder fallback.
+- At-limit and over-limit byte, pixel, edge, batch, concurrency, timeout, and
+  memory cases using the ceilings in `docs/CURRENT-STATE.md`.
 
-Tests must compare visual results with explicit tolerances appropriate to lossy
-JPEG/WebP; they must not claim byte-for-byte or lossless equivalence.
+Compare lossy JPEG/WebP with explicit tolerances. Do not require byte-identical
+or lossless output.
 
-## Phase 0 measurement gate
+## Network and cleanup
 
-Before Phase 1, measure per-file encoded bytes, decoded pixel area, longest edge,
-aggregate batch bytes/pixels, safe concurrency, processing timeout, and peak
-memory on the approved browser/device matrix. Record exact browser/OS versions,
-fixture IDs, commands, results, failure thresholds, and the safety margin used
-for each proposed ceiling. No fixed capacity claim or batch count is valid before approval.
+1. From navigation, allow only expected same-origin document, script, style,
+   font, worker, and static GETs. Fail on third-party, analytics, remote codec,
+   upload, beacon, WebSocket, or unexpected fetch.
+2. From file select through download, require zero requests. Inspect URLs,
+   headers, and bodies for fixture markers without printing payloads.
+3. After same-origin assets load, go offline and run each registry row,
+   preview, retry, and download/ZIP path.
+4. After remove, reset, cancel, download cleanup, or unmount, no live object
+   URL or worker remains.
 
-Each registry row also requires a runtime synthetic-fixture probe that proves
-full decode and requested-format encode with matching output MIME/signature.
-Failure must disable the format without a server or alternate-format fallback.
+## Interaction suite
 
-## Product acceptance cases
+- At 360×800 and 1366×768 the drop/picker is usable without scrolling past
+  marketing content.
+- One valid file reaches processing with zero extra clicks.
+- **Advanced settings** starts closed and is keyboard operable.
+- Smart mode keeps format/dimensions and never replaces an input with a larger
+  candidate. **Reset to Smart** restores measured defaults.
+- Clipboard image files use the same checks; pasted URLs cause no fetch.
+- Keyboard and 360×800 paths complete the full workflow.
 
-- The registry is exactly `JPEG → JPEG`, `PNG → PNG`, and `WebP → WebP`.
-- MIME/signature/extension, full decode, still-image, metadata/orientation,
-  alpha, malformed/truncated input, capability, and measured resource rules pass.
-- A network-level test confirms source/derived bytes, filenames, file-linked
-  dimensions, previews, and fingerprints never leave the browser.
-- A mixed batch produces correct per-file success/error states.
-- Changing quality or dimensions invalidates and regenerates prior results.
-- ZIP contents match successful output names and formats.
-- Keyboard-only and mobile users can complete the full workflow.
+## Release checks
 
-## Network and offline tests
+Chromium and Firefox are required. WebKit remains an open gate in
+`docs/CURRENT-STATE.md`. Also: mobile viewport, keyboard-only, axe plus a
+manual focus pass, no unexpected console/hydration errors, a clean local
+`out/` build, security headers on the artifact, and the footer contract.
 
-1. Intercept from navigation onward and allow only expected same-origin document,
-   script, style, font, worker, and codec GETs. Fail on every third-party request,
-   analytics/telemetry call, remote codec, upload, beacon, WebSocket, or unexpected fetch.
-2. During file selection through download, require zero requests. Inspect request
-   URLs, headers, and bodies for synthetic fixture markers without printing payloads.
-3. Load the route and all bundled same-origin codec assets, set the browser
-   context offline, then run each registry row, preview, retry, and download/ZIP path.
-4. Assert object URLs are revoked and workers/buffers are released after item
-   replacement/removal, download cleanup, cancellation, reset, and route unmount.
-
-## Cross-project release checks
-
-- Chromium, Firefox, and WebKit coverage for browser-dependent features.
-- Mobile viewport and keyboard-only workflow.
-- Automated accessibility scan plus manual focus/order review.
-- No unexpected console errors, hydration errors, or failed network calls.
-- A clean local production build succeeds. Netlify preview remains a future gate
-  and must consume the exact locally tested artifact without rebuilding.
-- Security headers and indexing directives match route sensitivity.
-- Footer link contract passes.
-
-## First-page efficiency acceptance suite
-
-- At 360×800 and 1366×768, the file input/drop surface is usable without
-  scrolling past marketing content.
-- Adding one valid file reaches processing/results with zero extra clicks.
-- **Advanced settings** is closed initially, keyboard operable, and does not
-  block the default workflow.
-- Smart mode uses only benchmark-approved per-format settings, keeps
-  dimensions/format, and never replaces an input with a larger candidate.
-- Changing quality/dimensions invalidates and regenerates only affected
-  outputs; **Reset to Smart** restores measured defaults.
-- Clipboard image files follow the same signature/decode checks; pasted URLs
-  cause no fetch.
-- Heavy processing does not block keyboard interaction or progress updates
-  beyond the measured responsiveness budget.
+Netlify must upload that local artifact. A host rebuild is a failed release.

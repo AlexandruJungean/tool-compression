@@ -1,6 +1,6 @@
 # Current state
 
-**Date:** 2026-08-16
+**Date:** 2026-08-16 (docs consolidated 2026-08-20)
 **Stage:** Production is indexable on the compress subdomain
 **Next action:** verify the Search Console property and submit `sitemap.xml` in the Google UI; WebKit and photographic ceilings remain open
 
@@ -14,9 +14,11 @@
 | Default Netlify URL | `https://crushd-compress.netlify.app` |
 | Published deploy | `6a81e72409294f0c102c8fab` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
+| GitHub Actions | not added |
 | Supabase / R2 | not provisioned |
 
-No GitHub workflow, commit, or push was performed.
+No GitHub workflow, commit, or push was performed for the live deploy.
+The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 
 ## Production evidence
 
@@ -52,18 +54,10 @@ artifact:
   CompressorApp component tests
 - `public/favicon.ico`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/logo.webp`, and `public/og.png`
 - Larger before/after previews
-- README, UX, and CI/CD docs catch-up
 
 Do not treat these as production evidence until a new exact-artifact deploy.
 
-## Exact-artifact path used
-
-1. `npm run build` locally → `out/`
-2. `netlify deploy --dir=out --no-build --site crushd-compress` (draft)
-3. `POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`
-4. Assign `compress.alexjungean.com` on the dedicated site (Netlify DNS already managed the apex)
-
-## Phase 2 local evidence
+## Local hardening evidence
 
 - Add images stays above the fold at 360×800 and 1366×768 and is focused on load.
 - Keyboard users can open **Advanced settings**, change quality, and reach Download.
@@ -75,7 +69,7 @@ Do not treat these as production evidence until a new exact-artifact deploy.
   `connect-src 'self'`) and do not set `no-store`.
 - Muted text token is `#9a9a9a` so body hints meet 4.5:1 on the lifted tool surface.
 
-## Adopted Phase 0 defaults
+## Adopted ceilings
 
 | Setting | Value |
 |---|---|
@@ -88,20 +82,9 @@ Do not treat these as production evidence until a new exact-artifact deploy.
 | Timeout | 8,000 ms |
 | Per-file bytes, batch bytes, peak memory | unset |
 
-## Commands
+## Last local run (2026-08-16)
 
-```bash
-npm ci --ignore-scripts
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
-npm run test:a11y
-npm run smoke
-```
-
-| Command | Result (2026-08-16) |
+| Command | Result |
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |

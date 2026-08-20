@@ -1,6 +1,6 @@
 # Current state
 
-**Date:** 2026-08-16 (docs consolidated 2026-08-20)
+**Date:** 2026-08-20
 **Stage:** Production is indexable on the compress subdomain
 **Next action:** verify the Search Console property and submit `sitemap.xml` in the Google UI; WebKit and photographic ceilings remain open
 
@@ -12,20 +12,20 @@
 | Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
 | Production URL | `https://compress.alexjungean.com` |
 | Default Netlify URL | `https://crushd-compress.netlify.app` |
-| Published deploy | `6a81e72409294f0c102c8fab` (exact local `out/`, no Netlify rebuild) |
+| Published deploy | `6a87694b589c49802525c1a1` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
 | GitHub Actions | not added |
 | Supabase / R2 | not provisioned |
 
-No GitHub workflow, commit, or push was performed for the live deploy.
-The exact-artifact steps are in `docs/DEPLOYMENT.md`.
+The live site is a restore of the smoked draft, not a second upload and not a
+host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 
 ## Production evidence
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a81e72409294f0c102c8fab--crushd-compress.netlify.app` |
-| Restore of that deploy ID | published 2026-08-16T16:37:55Z |
+| Draft smoke | pass — `https://6a87694b589c49802525c1a1--crushd-compress.netlify.app` |
+| Restore of that deploy ID | published 2026-08-20T20:54:22Z |
 | `https://compress.alexjungean.com` smoke | pass |
 | `https://crushd-compress.netlify.app` smoke | pass |
 | HTTP → HTTPS | 301 to `https://compress.alexjungean.com/` |
@@ -33,30 +33,15 @@ The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 | Security headers | CSP, `nosniff`, `X-Frame-Options: DENY` present on production |
 | Indexing | pages are indexable; `robots.txt` allows `/` and points to `sitemap.xml` |
 | Sitemap | `https://compress.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`, `/cookies`, `/legal`, `/accessibility`) |
+| Legal routes | `/privacy`, `/terms`, `/cookies`, `/legal`, `/accessibility` return 200 |
 | Search Console DNS TXT | present on `compress.alexjungean.com` |
 
 Smoke is HTTP-only: no script execution and no file upload.
 
 This deploy includes the critical cancel/timeout, Smart keep-original,
-Phase 0 harness gate, and object-URL cleanup fixes. The public route does
-not mount `window.__CRUSHD_PHASE0__` unless Playwright sets `__CRUSHD_E2E__`.
-
-## Local unreleased work (not in the published deploy)
-
-Medium findings M1–M10 are implemented locally and are not yet the live
-artifact:
-
-- JPEG decode fails closed when EXIF orientation cannot be applied
-- Quality and dimension fields apply on blur, not every keystroke
-- JPEG truncation walks markers instead of trusting a trailing EOI
-- Capability probes run in the worker after `start()`
-- PNG text-strip, privacy body/header inspection, ZIP download, and
-  CompressorApp component tests
-- `public/favicon.ico`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/logo.webp`, and `public/og.png`
-- Larger before/after previews
-- Complete bilingual legal pack on `/privacy`, `/terms`, `/cookies`, `/legal`, and `/accessibility`
-
-Do not treat these as production evidence until a new exact-artifact deploy.
+Phase 0 harness gate, object-URL cleanup, M1–M10 local hardening, brand
+assets, and the bilingual legal pack. The public route does not mount
+`window.__CRUSHD_PHASE0__` unless Playwright sets `__CRUSHD_E2E__`.
 
 ## Local hardening evidence
 
@@ -94,6 +79,7 @@ Do not treat these as production evidence until a new exact-artifact deploy.
 | `npm run test:e2e` | 120 tests pass (Chromium, Firefox, mobile Chromium) |
 | `npm run test:a11y` | included in e2e; all published routes pass |
 | Local artifact smoke | pass against the same `out/` |
+| Draft / production smoke | pass |
 
 ## Unresolved gates
 

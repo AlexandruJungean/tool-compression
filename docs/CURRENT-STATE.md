@@ -32,7 +32,7 @@ The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 | TLS | existing `*.alexjungean.com` certificate, expires 2026-11-14 |
 | Security headers | CSP, `nosniff`, `X-Frame-Options: DENY` present on production |
 | Indexing | pages are indexable; `robots.txt` allows `/` and points to `sitemap.xml` |
-| Sitemap | `https://compress.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`) |
+| Sitemap | `https://compress.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`, `/cookies`, `/legal`, `/accessibility`) |
 | Search Console DNS TXT | present on `compress.alexjungean.com` |
 
 Smoke is HTTP-only: no script execution and no file upload.
@@ -54,6 +54,7 @@ artifact:
   CompressorApp component tests
 - `public/favicon.ico`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/logo.webp`, and `public/og.png`
 - Larger before/after previews
+- Complete bilingual legal pack on `/privacy`, `/terms`, `/cookies`, `/legal`, and `/accessibility`
 
 Do not treat these as production evidence until a new exact-artifact deploy.
 
@@ -82,17 +83,17 @@ Do not treat these as production evidence until a new exact-artifact deploy.
 | Timeout | 8,000 ms |
 | Per-file bytes, batch bytes, peak memory | unset |
 
-## Last local run (2026-08-16)
+## Last local run (2026-08-20)
 
 | Command | Result |
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 15 files, 47 tests pass |
-| `npm run build` | pass |
-| `npm run test:e2e` | 102 tests pass (Chromium, Firefox, mobile Chromium) |
-| `npm run test:a11y` | 12 tests pass (same browsers) |
-| Draft / production smoke | pass |
+| `npm test` | 17 files, 54 tests pass |
+| `npm run build` | pass — `out/` includes `_headers` and the five legal routes |
+| `npm run test:e2e` | 120 tests pass (Chromium, Firefox, mobile Chromium) |
+| `npm run test:a11y` | included in e2e; all published routes pass |
+| Local artifact smoke | pass against the same `out/` |
 
 ## Unresolved gates
 

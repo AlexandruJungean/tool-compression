@@ -52,8 +52,11 @@ filenames, file-linked dimensions, previews, or fingerprints.
 ## Routes
 
 - `/` — compressor, instructions, privacy statement, FAQ, footer
-- `/privacy` — client-side processing and no-analytics disclosure
-- `/terms` — acceptable use and warranty limitations
+- `/privacy` — Privacy Policy (GDPR / Law 190/2018): local files, hosting logs, rights
+- `/terms` — Terms of Use: acceptable use, disclaimers, consumer-law carve-outs
+- `/cookies` — Cookie Policy (Law 506/2004): no first-party cookies
+- `/legal` — Legal Notice (Law 365/2002 / e-Commerce Directive): operator identification
+- `/accessibility` — Accessibility Statement (WCAG 2.2 AA target, known limits)
 
 ## Public content and indexing
 
@@ -61,7 +64,9 @@ filenames, file-linked dimensions, previews, or fingerprints.
 canonical URLs, Search Console. Do not reuse portfolio case-study text.
 
 Production is indexable. `robots.txt` allows `/` and lists `/sitemap.xml`.
-The sitemap contains `/`, `/privacy`, and `/terms` only.
+The sitemap contains `/`, `/privacy`, `/terms`, `/cookies`, `/legal`, and
+`/accessibility` only. Those legal routes are the public documents; they are
+not thin format pages.
 
 - `/` targets still-image compression. Do not claim unsupported types.
 - Do not publish thin format pages that only swap JPEG/PNG/WebP names.

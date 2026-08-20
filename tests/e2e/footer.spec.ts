@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/privacy", "/terms"] as const;
+const pages = ["/", "/privacy", "/terms", "/cookies", "/legal", "/accessibility"] as const;
 
 for (const pathname of pages) {
   test(`footer attribution is exact on ${pathname}`, async ({ page }) => {

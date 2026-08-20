@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { stillJpeg, svgStub } from "../fixtures/images";
 
-const ROUTES = ["/", "/privacy", "/terms"] as const;
+const ROUTES = ["/", "/privacy", "/terms", "/cookies", "/legal", "/accessibility"] as const;
 
 for (const path of ROUTES) {
   test(`${path} has no serious accessibility violations`, async ({ page }) => {

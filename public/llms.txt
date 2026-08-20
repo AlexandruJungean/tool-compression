@@ -7,6 +7,9 @@ Published routes:
 - /
 - /privacy
 - /terms
+- /cookies
+- /legal
+- /accessibility
 
 The only compression registry is JPEG → JPEG, PNG → PNG, and WebP → WebP.
 AVIF, SVG, animation, and format conversion are not offered.

@@ -23,7 +23,7 @@ test("artifact responses carry security headers and a same-origin CSP", async ({
 });
 
 test("indexable routes publish a sitemap and do not noindex", async ({ page, request }) => {
-  for (const path of ["/", "/privacy", "/terms"]) {
+  for (const path of ["/", "/privacy", "/terms", "/cookies", "/legal", "/accessibility"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     expect(await page.content(), path).not.toMatch(/noindex/i);
@@ -39,6 +39,9 @@ test("indexable routes publish a sitemap and do not noindex", async ({ page, req
   expect(body).toContain("https://compress.alexjungean.com</loc>");
   expect(body).toContain("https://compress.alexjungean.com/privacy</loc>");
   expect(body).toContain("https://compress.alexjungean.com/terms</loc>");
+  expect(body).toContain("https://compress.alexjungean.com/cookies</loc>");
+  expect(body).toContain("https://compress.alexjungean.com/legal</loc>");
+  expect(body).toContain("https://compress.alexjungean.com/accessibility</loc>");
 });
 
 test("brand assets are published without user data", async ({ request }) => {

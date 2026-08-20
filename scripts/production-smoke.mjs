@@ -3,7 +3,7 @@
  */
 const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:3017").replace(/\/$/, "");
 
-const ROUTES = ["/", "/privacy", "/terms"];
+const ROUTES = ["/", "/privacy", "/terms", "/cookies", "/legal", "/accessibility"];
 
 const REQUIRED_HEADERS = [
   "x-content-type-options",

@@ -1,0 +1,41 @@
+export const LEGAL = {
+  productName: "File Compression",
+  serviceUrl: "https://compress.alexjungean.com",
+  defaultHostUrl: "https://crushd-compress.netlify.app",
+  operatorLegalName: "Jungean-Herman Marius-Alexandru",
+  operatorPublicName: "Alexandru Jungean",
+  operatorCountry: "Romania",
+  contactEmail: "alex.jungean@gmail.com",
+  portfolioUrl: "https://alexjungean.com",
+  hostName: "Netlify",
+  hostPrivacyUrl: "https://www.netlify.com/privacy/",
+  searchConsoleOperator: "Google LLC",
+  emailProvider: "Google LLC (Gmail)",
+  anspdcpName: "Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)",
+  anspdcpUrl: "https://www.dataprotection.ro",
+  anspdcpEmail: "anspdcp@dataprotection.ro",
+  anspdcpAddress:
+    "B-dul G-ral. Gheorghe Magheru nr. 28-30, Sector 1, 010336 București, România",
+  anpcName: "Autoritatea Națională pentru Protecția Consumatorilor (ANPC)",
+  anpcUrl: "https://anpc.ro",
+  effectiveDate: "20 August 2026",
+  effectiveDateRo: "20 august 2026",
+  version: "1.0",
+} as const;
+
+export const LEGAL_DOCUMENTS = [
+  { path: "/privacy", navLabel: "Privacy", title: "Privacy Policy" },
+  { path: "/terms", navLabel: "Terms", title: "Terms of Use" },
+  { path: "/cookies", navLabel: "Cookies", title: "Cookie Policy" },
+  { path: "/legal", navLabel: "Legal", title: "Legal Notice" },
+  { path: "/accessibility", navLabel: "Accessibility", title: "Accessibility Statement" },
+] as const;
+
+export const INDEXABLE_PATHS = [
+  "/",
+  "/privacy",
+  "/terms",
+  "/cookies",
+  "/legal",
+  "/accessibility",
+] as const;

@@ -23,6 +23,9 @@ export function SiteHeader() {
           <a className="transition-colors hover:text-text" href="/terms">
             Terms
           </a>
+          <a className="transition-colors hover:text-text" href="/legal">
+            Legal
+          </a>
         </nav>
       </div>
     </header>

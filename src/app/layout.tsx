@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a
           href="#main-content"
-          className="absolute left-4 top-4 z-50 -translate-y-[200%] rounded-md bg-background-deep px-3 py-2 text-sm text-text outline outline-2 outline-offset-2 outline-brand focus:translate-y-0"
+          className="absolute left-4 top-4 z-50 -translate-y-[200%] rounded-lg bg-background-deep px-3 py-2 text-sm text-text outline outline-2 outline-offset-2 outline-brand focus:translate-y-0"
         >
           Skip to content
         </a>

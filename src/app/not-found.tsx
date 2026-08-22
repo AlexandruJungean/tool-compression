@@ -1,8 +1,8 @@
 export default function NotFound() {
   return (
-    <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-4 py-16">
+    <main id="main-content" tabIndex={-1} className="page-shell flex-1 py-16">
       <h1 className="font-display text-4xl font-semibold text-text">Page not found</h1>
-      <p className="text-sm text-text-secondary">
+      <p className="mt-3 max-w-3xl text-sm text-text-secondary">
         File Compression compresses still JPEG, PNG, and WebP in this browser. This address is not a
         published page.
       </p>

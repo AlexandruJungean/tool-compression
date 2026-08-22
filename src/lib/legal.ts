@@ -7,6 +7,7 @@ export const LEGAL = {
   operatorCountry: "Romania",
   contactEmail: "alex.jungean@gmail.com",
   portfolioUrl: "https://alexjungean.com",
+  toolsIndexUrl: "https://alexjungean.com/tools",
   hostName: "Netlify",
   hostPrivacyUrl: "https://www.netlify.com/privacy/",
   searchConsoleOperator: "Google LLC",
@@ -38,4 +39,11 @@ export const INDEXABLE_PATHS = [
   "/cookies",
   "/legal",
   "/accessibility",
+] as const;
+
+export const FOOTER_LEGAL_LINKS = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/legal", label: "Legal notice" },
 ] as const;

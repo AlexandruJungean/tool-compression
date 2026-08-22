@@ -13,8 +13,20 @@ test("Add images stays above the fold at 360×800", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#add-images")).toBeFocused();
   await expect(page.getByTestId("add-images-zone")).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "File Compression" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "File Compression" })).toBeInViewport();
   await expect(page.locator("details").first()).not.toHaveAttribute("open");
+});
+
+test("dragging files over the page shows a drop overlay", async ({ page }) => {
+  await page.goto("/");
+  const dataTransfer = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["x"], "drag.jpg", { type: "image/jpeg" }));
+    return transfer;
+  });
+  await page.dispatchEvent("body", "dragenter", { dataTransfer });
+  await expect(page.getByTestId("page-drop-overlay")).toBeVisible();
+  await expect(page.getByText("Drop files here")).toBeVisible();
 });
 
 test("keyboard users can open Advanced settings and reach downloads", async ({ page }) => {
@@ -115,5 +127,5 @@ test("unknown routes render the local 404 page with the required footer", async 
   const response = await page.goto("/missing-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(page.locator("footer")).toHaveText("Developed by Alexandru Jungean");
+  await expect(page.locator("footer")).toContainText("Developed by Alexandru Jungean");
 });

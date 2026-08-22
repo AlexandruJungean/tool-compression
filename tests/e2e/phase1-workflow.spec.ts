@@ -7,7 +7,10 @@ test("Add images is above the fold and Advanced settings starts closed", async (
   await page.goto("/");
   const zone = page.getByTestId("add-images-zone");
   await expect(zone).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "File Compression" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "File Compression" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Other tools" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "File Compression" })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "How it works" })).toHaveCount(0);
   await expect(page.locator("details").first()).not.toHaveAttribute("open");
   await expect(page.locator("#add-images")).toBeFocused();
 });

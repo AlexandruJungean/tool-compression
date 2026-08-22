@@ -15,38 +15,40 @@ export function LegalDocument({
   children: ReactNode;
 }) {
   return (
-    <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <nav aria-label="Legal documents" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-text-secondary">
-        {LEGAL_DOCUMENTS.map((document) => (
-          <a
-            key={document.path}
-            href={document.path}
-            aria-current={document.path === path ? "page" : undefined}
-            className={
-              document.path === path
-                ? "text-text underline underline-offset-2"
-                : "transition-colors hover:text-text"
-            }
-          >
-            {document.navLabel}
-          </a>
-        ))}
-      </nav>
-      <header className="mt-6 space-y-3">
-        <h1 className="font-display text-4xl font-semibold text-text">{title}</h1>
-        <p className="text-sm text-text-muted">
-          Version {LEGAL.version} · Effective {LEGAL.effectiveDate} · {LEGAL.productName}
-        </p>
-        <p className="text-sm text-text-secondary">{description}</p>
-        <p className="text-sm text-text-secondary">
-          English is the operative language of the Service.{" "}
-          <a href="#versiunea-romana" className={linkClass}>
-            Sari la varianta în limba română
-          </a>
-          .
-        </p>
-      </header>
-      <div className="mt-8 space-y-10 text-sm leading-relaxed text-text-secondary">{children}</div>
+    <main id="main-content" tabIndex={-1} className="page-shell flex-1 py-8 md:py-10">
+      <div className="max-w-3xl">
+        <nav aria-label="Legal documents" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-text-secondary">
+          {LEGAL_DOCUMENTS.map((document) => (
+            <a
+              key={document.path}
+              href={document.path}
+              aria-current={document.path === path ? "page" : undefined}
+              className={
+                document.path === path
+                  ? "text-text underline underline-offset-2"
+                  : "transition-colors hover:text-text"
+              }
+            >
+              {document.navLabel}
+            </a>
+          ))}
+        </nav>
+        <header className="mt-6 space-y-3">
+          <h1 className="font-display text-4xl font-semibold text-text">{title}</h1>
+          <p className="text-sm text-text-muted">
+            Version {LEGAL.version} · Effective {LEGAL.effectiveDate} · {LEGAL.productName}
+          </p>
+          <p className="text-sm text-text-secondary">{description}</p>
+          <p className="text-sm text-text-secondary">
+            English is the operative language of the Service.{" "}
+            <a href="#versiunea-romana" className={linkClass}>
+              Sari la varianta în limba română
+            </a>
+            .
+          </p>
+        </header>
+        <div className="mt-8 space-y-10 text-sm leading-relaxed text-text-secondary">{children}</div>
+      </div>
     </main>
   );
 }

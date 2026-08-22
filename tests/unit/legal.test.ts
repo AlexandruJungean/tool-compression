@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INDEXABLE_PATHS, LEGAL, LEGAL_DOCUMENTS } from "@/lib/legal";
+import { FOOTER_LEGAL_LINKS, INDEXABLE_PATHS, LEGAL, LEGAL_DOCUMENTS } from "@/lib/legal";
 
 describe("legal constants", () => {
   it("identifies the operator and contact without inventing a company", () => {
@@ -14,4 +14,21 @@ describe("legal constants", () => {
     const documentPaths = LEGAL_DOCUMENTS.map((document) => document.path);
     expect(INDEXABLE_PATHS).toEqual(["/", ...documentPaths]);
   });
+
+  it("keeps the footer on the four primary English legal links", () => {
+    expect(LEGAL.toolsIndexUrl).toBe("https://alexjungean.com/tools");
+    expect(FOOTER_LEGAL_LINKS.map((item) => item.href)).toEqual([
+      "/privacy",
+      "/terms",
+      "/cookies",
+      "/legal",
+    ]);
+    expect(FOOTER_LEGAL_LINKS.map((item) => item.label)).toEqual([
+      "Privacy",
+      "Terms",
+      "Cookies",
+      "Legal notice",
+    ]);
+  });
 });
+

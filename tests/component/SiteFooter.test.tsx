@@ -12,5 +12,11 @@ describe("SiteFooter", () => {
     expect(link).toHaveAttribute("href", "https://alexjungean.com");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "Cookies" })).toHaveAttribute("href", "/cookies");
+    expect(screen.getByRole("link", { name: "Legal notice" })).toHaveAttribute("href", "/legal");
   });
 });
+

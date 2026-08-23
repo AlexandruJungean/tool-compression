@@ -51,6 +51,7 @@ test("the file picker compresses a secret filename without new network requests"
   });
 
   await page.goto("/");
+  await expect(page.locator("[data-worker-ready=true]")).toBeVisible();
   await page.waitForLoadState("networkidle");
   const origin = new URL(page.url()).origin;
   for (const request of requests) {

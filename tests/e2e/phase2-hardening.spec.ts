@@ -95,6 +95,7 @@ test("pasted image files use the local compression path", async ({ page }) => {
     requests.push(request.url());
   });
   await page.goto("/");
+  await expect(page.locator("[data-worker-ready=true]")).toBeVisible();
   await page.waitForLoadState("networkidle");
   const before = requests.length;
   const bytes = Array.from(stillJpeg());

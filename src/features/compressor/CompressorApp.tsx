@@ -159,7 +159,10 @@ export function CompressorApp() {
         </div>
       ) : null}
 
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start">
+    <div
+      data-worker-ready={compressor.workerReady ? "true" : "false"}
+      className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start"
+    >
       <section className="order-1 min-w-0 space-y-4 md:col-start-1 md:row-start-1">
         <label
           data-testid="add-images-zone"
@@ -306,7 +309,7 @@ export function CompressorApp() {
             {compressor.items.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center gap-3 rounded-lg bg-white/[0.03] px-3 py-2 text-sm"
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-white/[0.06] px-3 py-2 text-sm"
               >
                 {item.sourcePreviewUrl || item.previewUrl ? (
                   <div className="flex gap-2">

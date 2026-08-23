@@ -53,6 +53,7 @@ type CompressorState = {
   maxWidth: string;
   maxHeight: string;
   disabledFormats: ImageFormat[];
+  workerReady: boolean;
   capabilityMessage?: string;
 };
 
@@ -63,6 +64,7 @@ const INITIAL: CompressorState = {
   maxWidth: "",
   maxHeight: "",
   disabledFormats: [],
+  workerReady: false,
 };
 
 function nextId(): string {
@@ -527,6 +529,7 @@ export function useCompressor() {
     void worker.start();
     setState((current) => ({
       ...INITIAL,
+      workerReady: current.workerReady,
       disabledFormats: current.disabledFormats,
       capabilityMessage: current.capabilityMessage,
     }));
@@ -566,6 +569,7 @@ export function useCompressor() {
       const failed = results.filter((item) => !item.ok);
       setState((current) => ({
         ...current,
+        workerReady: true,
         disabledFormats: disabledFormatsFromProbes(results),
         capabilityMessage:
           failed.length === 3

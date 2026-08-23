@@ -82,6 +82,7 @@ test("pasted text does not trigger a network fetch", async ({ page }) => {
     requests.push(request.url());
   });
   await page.goto("/");
+  await expect(page.locator("[data-worker-ready=true]")).toBeVisible();
   await page.waitForLoadState("networkidle");
   const before = requests.length;
   await page.evaluate(() => {

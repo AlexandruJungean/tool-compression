@@ -46,7 +46,7 @@ export default function AccessibilityPage() {
             are required release browsers. A keyboard path exists for adding files, opening
             Advanced settings, changing quality, and reaching Download. A skip link is present on
             every page. Focus is visible. Body hint contrast on the tool surface uses the muted
-            token #8f8f8f against the lifted surface.
+            token #9a9a9a against the lifted surface.
           </p>
           <p>
             We do not claim full WCAG 2.2 AA conformance in every browser, assistive technology, or

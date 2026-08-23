@@ -17,6 +17,7 @@ const { mockCompressor } = vi.hoisted(() => ({
     errorCount: 0,
     busy: false,
     allDisabled: false,
+    workerReady: true,
     addFiles: vi.fn(),
     setJpegQuality: vi.fn(),
     setWebpQuality: vi.fn(),

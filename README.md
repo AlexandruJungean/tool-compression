@@ -4,7 +4,7 @@ A privacy-first image compressor. After the page and bundled codecs load, the
 free workflow runs entirely in the browser.
 
 **URL:** <https://compress.alexjungean.com>
-**GitHub:** `git@github.com:AlexandruJungean/tool-compression.git`
+**GitHub:** `https://github.com/AlexandruJungean/tool-compression.git`
 
 > Compress files locally. Keep them private.
 

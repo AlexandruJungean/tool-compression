@@ -8,7 +8,7 @@
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-compression` |
 | Local WSL path | `~/projects/tool-compression` |
-| `origin` | `git@github.com:AlexandruJungean/tool-compression.git` |
+| `origin` | `https://github.com/AlexandruJungean/tool-compression.git` |
 | Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
 | Production URL | `https://compress.alexjungean.com` |
 | Default Netlify URL | `https://crushd-compress.netlify.app` |

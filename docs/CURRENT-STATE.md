@@ -7,9 +7,8 @@
 | Item | Status |
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-compression` |
-| Local WSL path | `~/projects/tool-compression` |
 | `origin` | `https://github.com/AlexandruJungean/tool-compression.git` |
-| Netlify site | `crushd-compress` (`c8e363e3-40c3-4158-8e90-887502f7e280`) |
+| Netlify site | `crushd-compress` |
 | Production URL | `https://compress.alexjungean.com` |
 | Default Netlify URL | `https://crushd-compress.netlify.app` |
 | Published deploy | `6a87694b589c49802525c1a1` (exact local `out/`, no Netlify rebuild) |
@@ -24,7 +23,7 @@ host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a87694b589c49802525c1a1--crushd-compress.netlify.app` |
+| Draft smoke | pass — `https://<deploy-id>--crushd-compress.netlify.app` |
 | Restore of that deploy ID | published 2026-08-20T20:54:22Z |
 | `https://compress.alexjungean.com` smoke | pass |
 | `https://crushd-compress.netlify.app` smoke | pass |
